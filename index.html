@@ -6,6 +6,12 @@
 <title>Harp-Studio</title>
 <meta name="claude:search" content="Ein kleines Mehrspur-Aufnahmestudio im Browser. Man lädt einen Backing Track, nimmt beliebig viele Spuren (Mundharmonika, Gesang, Gitarre) dazu auf, während alle anderen Spuren mitlaufen, schneidet und blendet Aufnahmen, mischt Lautstärke, Panorama und Hall pro Spur und speichert das Ergebnis als MP3. Anthrazitfarbenes Mischpult mit senfgelben Akzenten wie ein altes Blues-Plakat, farbigen Wellenform-Spuren, verchromter Mundharmonika im Kopf und roter Aufnahmetaste. Ähnlich Audacity, BandLab oder GarageBand.">
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#26292f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Harp-Studio">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Alfa Slab One";src:url(alfa-slab-one.woff2) format("woff2");font-display:swap}
@@ -763,6 +769,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
+if ('serviceWorker' in navigator && !inClaude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 const ro = new ResizeObserver(draw);
 ro.observe($('lanes'));
 draw();
