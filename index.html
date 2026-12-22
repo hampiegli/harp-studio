@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harp-Studio</title>
+<meta name="claude:search" content="Ein kleines Mehrspur-Aufnahmestudio im Browser. Man lädt einen Backing Track, nimmt beliebig viele Spuren (Mundharmonika, Gesang, Gitarre) dazu auf, während alle anderen Spuren mitlaufen, schneidet und blendet Aufnahmen, mischt Lautstärke, Panorama und Hall pro Spur und speichert das Ergebnis als MP3. Anthrazitfarbenes Mischpult mit senfgelben Akzenten wie ein altes Blues-Plakat, farbigen Wellenform-Spuren, verchromter Mundharmonika im Kopf und roter Aufnahmetaste. Ähnlich Audacity, BandLab oder GarageBand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efeeea,#121316);--card:light-dark(#ffffff,#1d1f23);--ink:light-dark(#121a2e,#e9edf5);--blue:#26292f;--deep:#1b1d21;--gold:#e8b22e;--chrome:light-dark(#e2dfd6,#30333a);--mut:light-dark(#5f5a50,#a9a395);--red:#e0412f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:600 16px Archivo,sans-serif;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--chrome);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default;filter:none;transform:none}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:26px 0 0;overflow:hidden}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px}
+.top h1{font:400 clamp(38px,7.5vw,60px)/1 "Alfa Slab One",Georgia,serif;letter-spacing:.01em}
+.top h1 span{color:var(--gold)}
+.top p{margin:10px 0 26px;color:#cfc9bb;max-width:52ch}
+.harp{width:clamp(180px,32vw,340px);display:block;margin-bottom:-14px}
+@media(max-width:560px){.top .wrap{grid-template-columns:1fr}.harp{width:220px;justify-self:end}}
+</style>
+<header class="top"><div class="wrap">
+<div>
+<h1>Harp-<span>Studio</span></h1>
+<p>Backing Track laden, beliebig viele Spuren dazu aufnehmen, schneiden, mischen und als MP3 speichern.</p>
+</div>
+<svg class="harp" viewBox="0 0 340 120" aria-hidden="true">
+<g stroke="#e8b22e" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"><path d="M300 22q14 -10 28 0"/><path d="M296 8q22 -16 40 0"/></g>
+<rect x="6" y="30" width="300" height="84" rx="14" fill="#111215"/>
+<rect x="6" y="30" width="300" height="34" rx="12" fill="#e4e8ef"/>
+<rect x="6" y="80" width="300" height="34" rx="12" fill="#c3c9d4"/>
+<rect x="14" y="36" width="284" height="6" rx="3" fill="#fff" opacity=".7"/>
+<rect x="6" y="62" width="300" height="20" fill="#2b1a10"/>
+<g fill="#0b0f1c"><rect x="22" y="66" width="18" height="12" rx="3"/><rect x="50" y="66" width="18" height="12" rx="3"/><rect x="78" y="66" width="18" height="12" rx="3"/><rect x="106" y="66" width="18" height="12" rx="3"/><rect x="134" y="66" width="18" height="12" rx="3"/><rect x="162" y="66" width="18" height="12" rx="3"/><rect x="190" y="66" width="18" height="12" rx="3"/><rect x="218" y="66" width="18" height="12" rx="3"/><rect x="246" y="66" width="18" height="12" rx="3"/><rect x="274" y="66" width="18" height="12" rx="3"/></g>
+<g fill="#26292f" font-family="Archivo,sans-serif" font-weight="800" font-size="11" text-anchor="middle"><text x="31" y="55">1</text><text x="59" y="55">2</text><text x="87" y="55">3</text><text x="115" y="55">4</text><text x="143" y="55">5</text><text x="171" y="55">6</text><text x="199" y="55">7</text><text x="227" y="55">8</text><text x="255" y="55">9</text><text x="283" y="55">10</text></g>
+</svg>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
+.bar .btn{background:#363a42}
+.btn.rec{background:var(--red)!important}
+.btn.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+#bplay{background:var(--gold)!important;color:#1b1d21;min-width:120px}
+#time{font:800 20px Archivo,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;letter-spacing:.02em}
+.meter{flex-basis:100%;height:6px;border-radius:3px;background:#363a42;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .05s}
+.meter i.hot{background:var(--red)}
+</style>
+<div class="bar"><div class="wrap">
+<button id="bplay" class="btn">▶ Abspielen</button>
+<button id="bstop" class="btn" aria-label="Zum Anfang">⏮</button>
+<button id="brec" class="btn rec">● Aufnehmen</button>
+<label class="btn" for="fadd">＋ Datei laden</label>
+<input type="file" id="fadd" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov,.aif,.aiff" hidden>
+<span id="time">0:00 / 0:00</span>
+<div class="meter"><i id="lvl"></i></div>
+</div></div>
+
+<style>
+main{padding-top:20px}
+.msg{background:var(--card);border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-bottom:14px}
+.tools b{font-size:14px;margin:0 6px 0 4px}
+.tools .btn{min-height:40px;padding:0 12px;font-size:14px;background:var(--chrome);color:var(--ink)}
+.tools #eUndo{margin-left:auto}
+.tools #eMove[aria-pressed=true]{background:var(--gold);color:#1b1d21}
+body.moving .lane canvas{cursor:grab;touch-action:none}
+.lanes{display:grid;gap:12px}
+.lane{background:var(--deep);border-radius:14px;padding:12px;border-left:6px solid var(--c);color:#fff}
+.lane.cur{box-shadow:0 0 0 2px var(--c)}
+.lh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.lh input{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#fff;font:800 17px Archivo,sans-serif;padding:0 8px}
+.lh input:hover,.lh input:focus{background:#2c2f35}
+.lh button{min-height:40px;min-width:44px;border-radius:8px;border:0;background:#363a42;color:#fff;font:600 14px Archivo,sans-serif;cursor:pointer;padding:0 12px}
+.lh button.m{background:#f0c9bf;color:#1b1d21}
+.lh button.s{background:var(--gold);color:#1b1d21}
+.lane canvas{width:100%;height:90px;border-radius:8px;background:#111215;cursor:crosshair;display:block;touch-action:pan-y}
+.lane.off canvas{opacity:.35}
+details{margin-top:8px}
+summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex;align-items:center}
+.lc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 22px;margin-top:6px}
+.lc label{font-size:13px;color:#cfc9bb}
+.lc output{float:right;color:#fff;font-variant-numeric:tabular-nums}
+.lc input[type=range]{width:100%;height:36px;accent-color:var(--c)}
+.lc .chk{display:flex;align-items:center;gap:8px;min-height:36px}
+.lc .chk input{width:20px;height:20px;accent-color:var(--c)}
+.tip{grid-column:1/-1;font-size:13px;color:#a9a395;margin:0}
+.posr{display:flex;gap:6px;align-items:center;margin-top:4px}
+.posr input{width:100%;min-height:36px;border-radius:8px;border:0;background:#2c2f35;color:#fff;font:16px Archivo,sans-serif;padding:0 8px}
+.posr button{min-width:44px;min-height:36px;border:0;border-radius:8px;background:#363a42;color:#fff;font-weight:600;cursor:pointer}
+.empty{background:var(--card);border:2px dashed var(--chrome);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;padding:24px 0 44px}
+.box{background:var(--card);border-radius:14px;padding:18px}
+.box h2{font-size:20px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#emsg{grid-column:1/-1;margin:0;font-weight:600}
+#pq{flex-basis:100%;min-height:44px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
+.btn.big{background:var(--gold);color:#1b1d21;min-height:54px;font-size:18px;padding:0 28px}
+</style>
+<main class="wrap">
+<p class="msg" id="msg">Kopfhörer ins Mikrofon stecken. Bei jeder Aufnahme hörst du alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
+
+<div class="tools" role="toolbar" aria-label="Bearbeiten">
+<button class="btn" id="eMove" aria-pressed="false">✥ Verschieben</button>
+<b>Auswahl:</b>
+<button class="btn" id="eCut">Ausschneiden</button>
+<button class="btn" id="eCrop">Nur Auswahl behalten</button>
+<button class="btn" id="eSil">Stille</button>
+<button class="btn" id="eFin">Einblenden</button>
+<button class="btn" id="eFout">Ausblenden</button>
+<button class="btn" id="eNorm">Normalisieren</button>
+<button class="btn" id="eUndo">↶ Rückgängig</button>
+</div>
+
+<div class="lanes" id="lanes"></div>
+<div class="empty" id="empty">Noch keine Spuren. Lade deinen Backing Track mit «＋ Datei laden» oder nimm direkt auf.<br>Möglich: MP3, WAV, M4A, FLAC, OGG, Opus und Videos (MP4, WebM). Bei Videos wird nur der Ton übernommen.</div>
+
+<section class="exp">
+<div class="box">
+<h2>Fertiger Song</h2>
+<button id="bexp" class="btn big">MP3 speichern</button>
+<p class="hint">Alle hörbaren Spuren zusammengemischt, zum Anhören und Teilen.</p>
+</div>
+<div class="box">
+<h2>Projekt</h2>
+<div class="row">
+<select id="pq" aria-label="Speicherformat"><option value="klein" selected>Kompakt (ca. 80 % kleiner)</option><option value="voll">Verlustfrei (gross)</option></select>
+<button id="bproj" class="btn">Projekt speichern</button>
+<label class="btn ghost" for="fproj">Projekt öffnen</label>
+<input type="file" id="fproj" accept=".zip,application/zip" hidden>
+</div>
+<p class="hint">Speichert alle Spuren einzeln mit ihren Einstellungen. So kannst du später weiterarbeiten und neue Spuren dazu aufnehmen, auch auf einem anderen Gerät.</p>
+</div>
+<p class="hint" id="emsg"></p>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const COL = ['#e8b22e', '#f2e6c9', '#e07a5f', '#8fbf9f', '#7fb3d5', '#f4a259', '#c9a7ff', '#bfc6c4'];
+let ctx = null, lanes = [], seq = 0, pos = 0, play = null, rec = null, dl = null, sel = null, cur = null, undo = [], drag = null;
+const inClaude = !!window.claude, pk = new WeakMap();
+
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
+
+const say = t => { $('msg').textContent = t; };
+function ac() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+const total = () => Math.max(1, ...lanes.map(l => l.off / 1000 + l.buf.duration));
+const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + '.' + Math.floor(s * 10 % 10); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function snap() { undo.push(lanes.map(l => ({ ...l }))); if (undo.length > 40) undo.shift(); }
+$('eUndo').onclick = () => { if (!undo.length) return; stop(); lanes = undo.pop(); sel = null; render(); say('Rückgängig gemacht.'); };
+
+function peaks(buf) {
+  if (pk.has(buf)) return pk.get(buf);
+  const n = 3000, d = buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / n)), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let m = 0;
+    for (let j = i * step, e = Math.min(d.length, j + step); j < e; j += 4) { const v = Math.abs(d[j]); if (v > m) m = v; }
+    out[i] = m;
+  }
+  pk.set(buf, out);
+  return out;
+}
+function paint(l) {
+  const cv = l.cv; if (!cv) return;
+  const r = devicePixelRatio || 1, w = cv.clientWidth * r, h = cv.clientHeight * r;
+  if (!w) return;
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
+  const g = cv.getContext('2d'), T = total(), p = peaks(l.buf), x0 = l.off / 1000 / T * w, bw = l.buf.duration / T * w;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.05)';
+  for (let s = 0; s < T; s += 5) g.fillRect(s / T * w, 0, r, h);
+  g.fillStyle = l.color;
+  for (let x = Math.max(0, Math.floor(x0)); x < Math.min(w, x0 + bw); x += 2 * r) {
+    const v = p[Math.min(p.length - 1, Math.floor((x - x0) / bw * p.length))];
+    const a = Math.max(r, v * h * 0.9);
+    g.fillRect(x, (h - a) / 2, r * 1.3, a);
+  }
+  if (sel && sel.id === l.id) {
+    g.fillStyle = 'rgba(255,255,255,.22)';
+    g.fillRect(sel.a / T * w, 0, (sel.b - sel.a) / T * w, h);
+    g.fillStyle = '#fff';
+    g.fillRect(sel.a / T * w, 0, r, h); g.fillRect(sel.b / T * w, 0, r, h);
+  }
+  g.fillStyle = '#ff6b4a';
+  g.fillRect(pos / T * w - r, 0, 2 * r, h);
+}
+function draw() {
+  lanes.forEach(paint);
+  $('time').textContent = fmt(pos) + ' / ' + fmt(lanes.length ? total() : 0);
+  $('empty').hidden = lanes.length > 0;
+  const has = !!(sel && lanes.find(l => l.id === sel.id));
+  for (const id of ['eCut', 'eCrop', 'eSil', 'eFin', 'eFout']) $(id).disabled = !has;
+  $('eNorm').disabled = !has && !lanes.find(l => l.id === cur);
+  $('eUndo').disabled = !undo.length;
+}
+
+function el(tag, props, kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  (kids || []).forEach(k => e.append(k));
+  return e;
+}
+function slider(label, min, max, val, fv, oninput) {
+  const o = el('output'), i = el('input', { type: 'range', min, max, value: val });
+  o.textContent = fv(val);
+  i.addEventListener('input', () => { o.textContent = fv(+i.value); oninput(+i.value); });
+  return el('label', {}, [label + ' ', o, i]);
+}
+function check(label, val, on) {
+  const i = el('input', { type: 'checkbox', checked: val });
+  i.addEventListener('change', () => on(i.checked));
+  return el('label', { className: 'chk' }, [i, label]);
+}
+const live = (l, k) => play && play.n[l.id] && play.n[l.id][k];
+function render() {
+  const box = $('lanes');
+  box.replaceChildren();
+  for (const l of lanes) {
+    const nm = el('input', { type: 'text', value: l.name, ariaLabel: 'Name der Spur' });
+    nm.addEventListener('input', () => { l.name = nm.value; });
+    const mute = el('button', { type: 'button', className: l.mute ? 'm' : '' }); mute.textContent = l.mute ? 'Stumm' : 'Hörbar';
+    mute.onclick = () => { snap(); l.mute = !l.mute; render(); if (play) start(); };
+    const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Nur diese Spur(en) hören' }); solo.textContent = 'Solo';
+    solo.onclick = () => { l.solo = !l.solo; render(); if (play) start(); };
+    const del = el('button', { type: 'button', ariaLabel: 'Spur löschen' }); del.textContent = '✕';
+    del.onclick = () => { snap(); lanes = lanes.filter(x => x !== l); if (sel && sel.id === l.id) sel = null; render(); if (play) start(); say('Spur gelöscht. Mit «Rückgängig» zurückholen.'); };
+    const cv = el('canvas'); l.cv = cv;
+    hook(cv, l);
+    const pi = el('input', { type: 'number', step: 10, value: Math.round(l.off), ariaLabel: 'Position in Millisekunden' });
+    const setPos = v => { l.off = v; pi.value = Math.round(v); draw(); if (play) start(); };
+    pi.addEventListener('change', () => { snap(); setPos(+pi.value || 0); });
+    const nb = (t, d) => { const b = el('button', { type: 'button' }); b.textContent = t; b.onclick = () => { snap(); setPos(l.off + d); }; return b; };
+    const det = el('details', { open: !!l.open }, [
+      el('summary', {}, ['Klang und Position']),
+      el('div', { className: 'lc' }, [
+        slider('Lautstärke', 0, 200, l.vol, v => v + ' %', v => { l.vol = v; const g = live(l, 'g'); if (g) g.gain.value = gainOf(l); }),
+        slider('Panorama', -100, 100, l.pan, v => v === 0 ? 'Mitte' : (v < 0 ? 'L ' : 'R ') + Math.abs(v), v => { l.pan = v; const p = live(l, 'p'); if (p) p.pan.value = v / 100; }),
+        slider('Hall', 0, 100, l.rev, v => v + ' %', v => { l.rev = v; const s = live(l, 's'); if (s) s.gain.value = v / 100; }),
+        slider('Bässe', -12, 12, l.bas, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.bas = v; const q = live(l, 'ls'); if (q) q.gain.value = v; }),
+        slider('Höhen', -12, 12, l.tre, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.tre = v; const q = live(l, 'hs'); if (q) q.gain.value = v; }),
+        slider('Verstärker (Chicago-Blues)', 0, 100, l.amp, v => v ? v + ' %' : 'aus', v => { l.amp = v; const a = live(l, 'amp'); if (a) setAmp(a, v); }),
+        slider('Echo', 0, 100, l.ech, v => v ? v + ' %' : 'aus', v => { l.ech = v; const q = live(l, 'eg'); if (q) q.gain.value = v / 100; }),
+        slider('Echo-Zeit', 80, 800, l.echt, v => v + ' ms', v => { l.echt = v; const q = live(l, 'dl'); if (q) q.delayTime.value = v / 1000; }),
+        el('label', {}, ['Position (ms, negativ = früher)', el('div', { className: 'posr' }, [nb('−100', -100), nb('−10', -10), pi, nb('+10', 10), nb('+100', 100)])]),
+        check('Brummen/Blasgeräusche filtern', l.flt, v => { l.flt = v; if (play) start(); }),
+        check('Kompressor', l.cmp, v => { l.cmp = v; if (play) start(); }),
+        ...(l.buf.numberOfChannels > 1 ? [check('Mitte entfernen (Gesang/Solo leiser, Bass bleibt)', l.vc, v => { l.vc = v; if (play) start(); })] : []),
+        slider('Bereich dämpfen bei', 0, 100, l.eqp, v => fmtHz(fz(v)), v => { l.eqp = v; const q = live(l, 'eq'); if (q) q.frequency.value = fz(v); }),
+        slider('Dämpfung', 0, 24, l.eqd, v => v ? '−' + v + ' dB' : 'aus', v => { l.eqd = v; const q = live(l, 'eq'); if (q) q.gain.value = -v; }),
+        el('p', { className: 'tip' }, ['Richtwerte: Stimme 1–3 kHz, Harp 1–2 kHz, Gitarre 0,8–2 kHz. Dämpfung hochziehen, dann den Bereich verschieben, bis das Instrument am leisesten ist.'])
+      ])
+    ]);
+    det.addEventListener('toggle', () => { l.open = det.open; });
+    box.append(el('div', { className: 'lane' + (audible(l) ? '' : ' off') + (l.id === cur ? ' cur' : ''), style: '--c:' + l.color }, [
+      el('div', { className: 'lh' }, [nm, solo, mute, del]), cv, det
+    ]));
+  }
+  draw();
+}
+
+function hook(cv, l) {
+  const t = e => { const r = cv.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * total(); };
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect();
+    drag = { l, t0: t(e), x0: e.clientX, moved: false, off0: l.off, sc: total() / r.width };
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    if (cur !== l.id) { cur = l.id; document.querySelectorAll('.lane').forEach((d, i) => d.classList.toggle('cur', lanes[i] && lanes[i].id === cur)); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag || drag.l !== l) return;
+    if (Math.abs(e.clientX - drag.x0) > 6 && !drag.moved) { drag.moved = true; if (moveMode) snap(); }
+    if (drag.moved && moveMode) {
+      l.off = Math.round(drag.off0 + (e.clientX - drag.x0) * drag.sc * 1000);
+      say('Position: ' + (l.off >= 0 ? '+' : '') + (l.off / 1000).toFixed(2).replace('.', ',') + ' s');
+      draw();
+      return;
+    }
+    if (drag.moved) { const b = t(e); sel = { id: l.id, a: Math.min(drag.t0, b), b: Math.max(drag.t0, b) }; draw(); }
+  });
+  const up = e => {
+    if (!drag || drag.l !== l) return;
+    if (!drag.moved) { sel = null; pos = drag.t0; if (play) start(); }
+    else if (moveMode) { drag = null; render(); if (play) start(); say('Spur verschoben. Mit «Rückgängig» zurück.'); return; }
+    else say('Bereich markiert (' + fmt(sel.b - sel.a) + '). Wähle oben eine Bearbeitung.');
+    drag = null; draw();
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', () => { drag = null; });
+}
+
+function edit(kind) {
+  const l = lanes.find(x => x.id === (sel ? sel.id : cur));
+  if (!l) return;
+  const b = l.buf, sr = b.sampleRate, nc = b.numberOfChannels, len = b.length;
+  let s = 0, e = len;
+  if (sel && sel.id === l.id) { s = clamp(Math.round((sel.a - l.off / 1000) * sr), 0, len); e = clamp(Math.round((sel.b - l.off / 1000) * sr), 0, len); }
+  if (e - s < 2) { say('Die Auswahl liegt ausserhalb der Aufnahme.'); return; }
+  stop();
+  snap();
+  const n = kind === 'cut' ? len - (e - s) : kind === 'crop' ? e - s : len;
+  if (n < 2) { lanes = lanes.filter(x => x !== l); sel = null; render(); say('Spur war danach leer und wurde entfernt.'); return; }
+  const out = ac().createBuffer(nc, n, sr);
+  let peak = 0;
+  if (kind === 'norm') for (let c = 0; c < nc; c++) { const d = b.getChannelData(c); for (let i = s; i < e; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; } }
+  for (let c = 0; c < nc; c++) {
+    const d = b.getChannelData(c), o = out.getChannelData(c);
+    if (kind === 'cut') { o.set(d.subarray(0, s)); o.set(d.subarray(e), s); continue; }
+    if (kind === 'crop') { o.set(d.subarray(s, e)); continue; }
+    o.set(d);
+    const span = e - s;
+    for (let i = s; i < e; i++) {
+      if (kind === 'sil') o[i] = 0;
+      else if (kind === 'fin') o[i] *= (i - s) / span;
+      else if (kind === 'fout') o[i] *= 1 - (i - s) / span;
+      else if (kind === 'norm' && peak > 0) o[i] *= 0.95 / peak;
+    }
+  }
+  if (kind === 'crop') l.off += s / sr * 1000;
+  l.buf = out;
+  delete l.src;
+  if (kind === 'cut' || kind === 'crop') sel = null;
+  render();
+  say({ cut: 'Ausgeschnitten.', crop: 'Zugeschnitten.', sil: 'Bereich stumm gemacht.', fin: 'Eingeblendet.', fout: 'Ausgeblendet.', norm: 'Normalisiert.' }[kind] + ' Mit «Rückgängig» zurück.');
+}
+let moveMode = false;
+$('eMove').onclick = () => {
+  moveMode = !moveMode;
+  $('eMove').setAttribute('aria-pressed', moveMode);
+  document.body.classList.toggle('moving', moveMode);
+  sel = null; draw();
+  say(moveMode ? 'Verschieben ist an: Spur auf der Wellenform anfassen und nach links oder rechts ziehen. Antippen setzt weiterhin den Abspielkopf.' : 'Verschieben ist aus: Ziehen markiert wieder einen Bereich.');
+};
+$('eCut').onclick = () => edit('cut');
+$('eCrop').onclick = () => edit('crop');
+$('eSil').onclick = () => edit('sil');
+$('eFin').onclick = () => edit('fin');
+$('eFout').onclick = () => edit('fout');
+$('eNorm').onclick = () => edit('norm');
+
+let IR = null;
+function impulse(c) {
+  const len = Math.floor(c.sampleRate * 2), b = c.createBuffer(2, len, c.sampleRate);
+  if (!IR || IR.length !== len) { IR = [0, 1].map(() => { const d = new Float32Array(len); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); return d; }); }
+  b.getChannelData(0).set(IR[0]); b.getChannelData(1).set(IR[1]);
+  return b;
+}
+const gainOf = l => l.vol / 100 * (l.cmp ? 1.5 : 1);
+function setAmp(a, v) {
+  a.hp.frequency.value = v ? 250 : 10;
+  a.lp.frequency.value = v ? 3400 - v * 10 : 20000;
+  a.mid.gain.value = v ? 3 + v / 25 : 0;
+  a.post.gain.value = v ? 0.85 : 1;
+  if (!v) { a.ws.curve = null; return; }
+  const k = 1 + v * 0.25, n = 2048, cu = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; cu[i] = Math.tanh(x * k) / Math.tanh(k); }
+  a.ws.curve = cu;
+}
+const fz = v =>100 * Math.pow(80, v / 100);
+const fmtHz = f => f >= 1000 ? (f / 1000).toFixed(1).replace('.', ',') + ' kHz' : Math.round(f) + ' Hz';
+const audible = l => !l.mute && (!lanes.some(x => x.solo) || l.solo);
+
+function build(c) {
+  const lim = c.createDynamicsCompressor();
+  lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.1;
+  lim.connect(c.destination);
+  const cv = c.createConvolver(); cv.buffer = impulse(c);
+  const wet = c.createGain(); wet.gain.value = 0.6;
+  cv.connect(wet); wet.connect(lim);
+  const n = {};
+  for (const l of lanes) {
+    if (!audible(l)) continue;
+    const g = c.createGain(); g.gain.value = gainOf(l);
+    const p = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+    if (p.pan) p.pan.value = l.pan / 100;
+    const s = c.createGain(); s.gain.value = l.rev / 100;
+    g.connect(p); p.connect(lim); p.connect(s); s.connect(cv);
+    const dl = c.createDelay(2), fb = c.createGain(), eg = c.createGain();
+    dl.delayTime.value = l.echt / 1000; fb.gain.value = 0.35; eg.gain.value = l.ech / 100;
+    p.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(eg); eg.connect(lim);
+    let inp = g;
+    const hs = c.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 4000; hs.gain.value = l.tre;
+    const ls = c.createBiquadFilter(); ls.type = 'lowshelf'; ls.frequency.value = 200; ls.gain.value = l.bas;
+    ls.connect(hs); hs.connect(inp); inp = ls;
+    const eq = c.createBiquadFilter(); eq.type = 'peaking'; eq.Q.value = 1.1;
+    eq.frequency.value = fz(l.eqp); eq.gain.value = -l.eqd;
+    eq.connect(inp); inp = eq;
+    const amp = { hp: c.createBiquadFilter(), lp: c.createBiquadFilter(), ws: c.createWaveShaper(), mid: c.createBiquadFilter(), post: c.createGain() };
+    amp.hp.type = 'highpass'; amp.lp.type = 'lowpass'; amp.mid.type = 'peaking'; amp.mid.frequency.value = 1000; amp.mid.Q.value = 0.8; amp.ws.oversample = '2x';
+    amp.hp.connect(amp.lp); amp.lp.connect(amp.ws); amp.ws.connect(amp.mid); amp.mid.connect(amp.post); amp.post.connect(inp);
+    setAmp(amp, l.amp); inp = amp.hp;
+    if (l.cmp) {
+      const cp = c.createDynamicsCompressor();
+      cp.threshold.value = -26; cp.ratio.value = 3.5; cp.attack.value = 0.005; cp.release.value = 0.15;
+      cp.connect(inp); inp = cp;
+    }
+    if (l.flt) {
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140;
+      hp.connect(inp); inp = hp;
+    }
+    if (l.vc && l.buf.numberOfChannels > 1) {
+      const sp = c.createChannelSplitter(2), inv = c.createGain(), side = c.createGain(), mid = c.createGain(), lp1 = c.createBiquadFilter(), lp2 = c.createBiquadFilter(), hs = c.createBiquadFilter();
+      inv.gain.value = -1; mid.gain.value = 0.5;
+      lp1.type = lp2.type = 'lowpass'; lp1.frequency.value = lp2.frequency.value = 170;
+      hs.type = 'highpass'; hs.frequency.value = 170;
+      sp.connect(side, 0); sp.connect(inv, 1); inv.connect(side);
+      sp.connect(mid, 0); sp.connect(mid, 1);
+      side.connect(hs); hs.connect(inp);
+      mid.connect(lp1); lp1.connect(lp2); lp2.connect(inp);
+      inp = sp;
+    }
+    n[l.id] = { inp, g, p, s, eq, ls, hs, amp, dl, eg };
+  }
+  return n;
+}
+function startSources(c, n, when, p) {
+  const out = [];
+  for (const l of lanes) {
+    if (!audible(l) || !n[l.id]) continue;
+    const lp = p - l.off / 1000;
+    if (lp >= l.buf.duration) continue;
+    const b = c.createBufferSource(); b.buffer = l.buf; b.connect(n[l.id].inp);
+    b.start(when + Math.max(0, -lp), Math.max(0, lp));
+    out.push(b);
+  }
+  return out;
+}
+
+function stop() {
+  if (!play) return;
+  play.src.forEach(s => { try { s.stop(); } catch (e) {} });
+  cancelAnimationFrame(play.raf);
+  play = null;
+  $('bplay').textContent = '▶ Abspielen';
+}
+function start() {
+  if (!lanes.length || rec) return;
+  stop();
+  const c = ac(), n = build(c), when = c.currentTime + 0.05;
+  if (pos >= total() - 0.05) pos = 0;
+  const p0 = pos;
+  play = { n, src: startSources(c, n, when, p0), raf: 0 };
+  $('bplay').textContent = '❚❚ Pause';
+  const tick = () => {
+    if (!play) return;
+    pos = p0 + Math.max(0, c.currentTime - when);
+    if (pos >= total() + 0.3) { pos = 0; stop(); draw(); return; }
+    draw();
+    play.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+$('bplay').onclick = () => { if (play) { stop(); draw(); } else start(); };
+$('bstop').onclick = () => { const was = !!play; stop(); pos = 0; if (was) start(); else draw(); };
+
+async function decode(file) {
+  const b = await file.arrayBuffer();
+  return await ac().decodeAudioData(b);
+}
+function addLane(name, buf, o) {
+  snap();
+  const l = Object.assign({ id: 'l' + (++seq), name, buf, off: 0, vol: 100, pan: 0, rev: 0, flt: false, cmp: false, vc: false, eqp: 69, eqd: 0, bas: 0, tre: 0, amp: 0, ech: 0, echt: 350, solo: false, mute: false, open: false, color: COL[(seq - 1) % COL.length] }, o);
+  l.off = Math.round(l.off);
+  lanes.push(l);
+  cur = l.id;
+  render();
+  return l;
+}
+$('fadd').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  say('Lade ' + f.name + ' …');
+  try {
+    stop();
+    const bytes = await f.arrayBuffer();
+    const b = await ac().decodeAudioData(bytes.slice(0));
+    const first = !lanes.length, ext = ((f.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'bin').toLowerCase();
+    addLane(f.name.replace(/\.[^.]+$/, ''), b, Object.assign({ src: { data: bytes, ext, trim: 0 } }, first ? { vol: 80 } : {}));
+    say(first ? 'Backing Track geladen. Jetzt «● Aufnehmen» drücken und mitspielen.' : 'Datei als neue Spur geladen. Mit «Position» in den Takt bringen.');
+  } catch (err) { say('Dieses Format kann der Browser nicht lesen. Möglich sind MP3, WAV, M4A/AAC, FLAC, OGG, Opus sowie Videos (MP4, WebM), von denen der Ton übernommen wird.'); }
+  e.target.value = '';
+});
+
+async function recStart() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (err) {
+    say(inClaude
+      ? 'In dieser Ansicht ist das Mikrofon gesperrt. Öffne die HTML-Datei auf dem Laptop in Chrome, oder nimm mit einer Recorder-App auf und lade die Aufnahme mit «＋ Datei laden».'
+      : 'Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben und das Mikrofon prüfen.');
+    return;
+  }
+  stop();
+  const c = ac(), sr = c.sampleRate;
+  const src = c.createMediaStreamSource(stream), sp = c.createScriptProcessor(4096, 1, 1), mute = c.createGain();
+  mute.gain.value = 0;
+  src.connect(sp); sp.connect(mute); mute.connect(c.destination);
+  const when = c.currentTime + 0.25, p0 = pos;
+  rec = { stream, src, sp, mute, chunks: [], t0: null, when, p0, srcs: [], raf: 0 };
+  sp.onaudioprocess = e => {
+    if (!rec) return;
+    const d = e.inputBuffer.getChannelData(0);
+    if (rec.t0 === null) rec.t0 = c.currentTime - d.length / sr;
+    rec.chunks.push(new Float32Array(d));
+    let m = 0; for (let i = 0; i < d.length; i += 4) { const v = Math.abs(d[i]); if (v > m) m = v; }
+    $('lvl').style.width = Math.min(100, m * 100) + '%';
+    $('lvl').classList.toggle('hot', m > 0.97);
+  };
+  if (lanes.length) rec.srcs = startSources(c, build(c), when, p0);
+  const tick = () => { if (!rec) return; pos = p0 + Math.max(0, c.currentTime - when); draw(); rec.raf = requestAnimationFrame(tick); };
+  tick();
+  const at = stream.getAudioTracks()[0], st = at && at.getSettings ? at.getSettings() : {};
+  rec.est = -((c.outputLatency || 0) + (c.baseLatency || 0) + (st.latency || 0)) * 1000;
+  $('brec').textContent = '■ Stopp';
+  $('brec').classList.add('on');
+  $('bplay').disabled = true;
+  say('Aufnahme läuft ab ' + fmt(p0) + ' … Der Balken oben sollte bei lauten Stellen nicht rot werden.');
+}
+function recStop() {
+  if (!rec) return;
+  const r = rec, c = ac(), sr = c.sampleRate;
+  rec = null;
+  cancelAnimationFrame(r.raf);
+  r.srcs.forEach(s => { try { s.stop(); } catch (e) {} });
+  r.sp.onaudioprocess = null;
+  r.src.disconnect(); r.sp.disconnect(); r.mute.disconnect();
+  r.stream.getTracks().forEach(t => t.stop());
+  $('brec').textContent = '● Aufnehmen';
+  $('brec').classList.remove('on');
+  $('bplay').disabled = false;
+  $('lvl').style.width = '0';
+  const len = r.chunks.reduce((s, x) => s + x.length, 0);
+  const skip = r.t0 === null ? 0 : clamp(Math.round((r.when - r.t0) * sr), 0, len);
+  if (len - skip < sr * 0.3) { say('Aufnahme zu kurz.'); return; }
+  const buf = c.createBuffer(1, len - skip, sr), d = buf.getChannelData(0);
+  let o = -skip;
+  for (const ch of r.chunks) {
+    if (o + ch.length > 0) { const from = Math.max(0, -o); d.set(ch.subarray(from), Math.max(0, o)); }
+    o += ch.length;
+  }
+  const k = lanes.length + 1;
+  addLane('Spur ' + k, buf, { off: r.p0 * 1000 + r.est, vol: 110, rev: 25, flt: true, cmp: true });
+  pos = r.p0;
+  draw();
+  say('Spur aufgenommen. Name antippen zum Umbenennen, auf der Wellenform ziehen zum Markieren und Schneiden.');
+}
+$('brec').onclick = () => { if (rec) recStop(); else recStart(); };
+
+function lame() {
+  return window.lamejs ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+    s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  });
+}
+const i16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = clamp(f[i], -1, 1); o[i] = v < 0 ? v * 32768 : v * 32767; } return o; };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+$('bexp').onclick = async () => {
+  const m = $('emsg');
+  if (!lanes.some(audible)) { m.textContent = 'Keine hörbare Spur zum Speichern.'; return; }
+  if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
+  $('bexp').disabled = true;
+  try {
+    stop();
+    m.textContent = 'Mische …';
+    const sr = 44100, T = total() + 2;
+    const oc = new OfflineAudioContext(2, Math.ceil(T * sr), sr);
+    startSources(oc, build(oc), 0, 0);
+    const r = await oc.startRendering();
+    m.textContent = 'Lade MP3-Encoder …';
+    await lame();
+    const enc = new lamejs.Mp3Encoder(2, sr, 192), L = i16(r.getChannelData(0)), R = i16(r.getChannelData(1)), out = [];
+    for (let i = 0; i < L.length; i += 1152) {
+      const b = enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152));
+      if (b.length) out.push(new Uint8Array(b));
+      if (i % (1152 * 400) === 0) { m.textContent = 'Erstelle MP3 … ' + Math.round(i / L.length * 100) + ' %'; await new Promise(z => setTimeout(z, 0)); }
+    }
+    const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
+    const base = (lanes[0] ? lanes[0].name : 'Aufnahme').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Aufnahme';
+    const blob = new Blob(out, { type: 'audio/mpeg' }), name = 'Harp-Studio ' + base + ' ' + today() + '.mp3';
+    if (dl) {
+      try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
+      catch (err) {
+        m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
+          : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
+          : 'Speichern hat nicht geklappt. Bitte nochmals versuchen.';
+      }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      m.textContent = 'Gespeichert: ' + name;
+    }
+  } catch (err) {
+    m.textContent = 'Fehler beim Erstellen der MP3. Bitte nochmals versuchen.';
+  }
+  $('bexp').disabled = false;
+};
+
+function loadLib(url, name) {
+  return window[name] ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = url; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  });
+}
+async function saveBlob(blob, name, m) {
+  if (dl) {
+    try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
+    catch (err) {
+      m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
+        : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
+        : 'Speichern hat nicht geklappt. Bitte nochmals versuchen.';
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    m.textContent = 'Gespeichert: ' + name;
+  }
+}
+function wav(buf) {
+  const nc = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate, ab = new ArrayBuffer(44 + len * nc * 2), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + len * nc * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nc, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * nc * 2, true); v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * nc * 2, true);
+  const ch = [...Array(nc)].map((_, c) => buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < len; i++) for (let c = 0; c < nc; c++) { const x = clamp(ch[c][i], -1, 1); v.setInt16(o, x < 0 ? x * 32768 : x * 32767, true); o += 2; }
+  return ab;
+}
+function cut(b, trimSec, lenSec) {
+  const sr = b.sampleRate, s = Math.min(b.length - 1, Math.round(trimSec * sr));
+  const n = Math.max(1, Math.min(b.length - s, lenSec ? Math.round(lenSec * sr) : b.length));
+  if (s === 0 && n === b.length) return b;
+  const o = ac().createBuffer(b.numberOfChannels, n, sr);
+  for (let c = 0; c < b.numberOfChannels; c++) o.getChannelData(c).set(b.getChannelData(c).subarray(s, s + n));
+  return o;
+}
+async function toMp3(buf) {
+  const nc = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate;
+  const enc = new lamejs.Mp3Encoder(nc, sr, nc === 1 ? 160 : 256), L = i16(buf.getChannelData(0)), R = nc === 2 ? i16(buf.getChannelData(1)) : null, out = [];
+  for (let i = 0; i < L.length; i += 1152) {
+    const b = R ? enc.encodeBuffer(L.subarray(i, i + 1152), R.subarray(i, i + 1152)) : enc.encodeBuffer(L.subarray(i, i + 1152));
+    if (b.length) out.push(new Uint8Array(b));
+    if (i % (1152 * 600) === 0) await new Promise(z => setTimeout(z, 0));
+  }
+  const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
+  const data = await new Blob(out).arrayBuffer();
+  const back = await ac().decodeAudioData(data.slice(0));
+  return { data, ext: 'mp3', trim: lag(buf, back) / back.sampleRate };
+}
+function lag(a, b) {
+  const x = a.getChannelData(0), y = b.getChannelData(0), N = 4096, MAX = 3000;
+  let s = 0, best = -1;
+  for (let i = 0; i + N + MAX < Math.min(x.length, 44100 * 30); i += N) {
+    let e = 0; for (let j = 0; j < N; j += 4) e += x[i + j] * x[i + j];
+    if (e > best) { best = e; s = i; }
+  }
+  if (b.sampleRate !== a.sampleRate || s + N + MAX >= y.length) return 0;
+  let bl = 0, bv = -Infinity;
+  for (let d = 0; d <= MAX; d++) {
+    let v = 0; for (let j = 0; j < N; j += 2) v += x[s + j] * y[s + j + d];
+    if (v > bv) { bv = v; bl = d; }
+  }
+  return bl;
+}
+const JSZIP ='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const KEYS = ['name', 'off', 'vol', 'pan', 'rev', 'flt', 'cmp', 'vc', 'eqp', 'eqd', 'bas', 'tre', 'amp', 'ech', 'echt', 'mute', 'solo', 'color', 'open'];
+
+$('bproj').onclick = async () => {
+  const m = $('emsg');
+  if (!lanes.length) { m.textContent = 'Noch keine Spuren zum Speichern.'; return; }
+  if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
+  $('bproj').disabled = true;
+  try {
+    stop();
+    m.textContent = 'Lade Zip-Werkzeug …';
+    await loadLib(JSZIP, 'JSZip');
+    const zip = new JSZip(), meta = { app: 'harp-studio', v: 2, lanes: [] }, small = $('pq').value === 'klein';
+    if (small) await lame();
+    for (const [i, l] of lanes.entries()) {
+      m.textContent = 'Packe Spur ' + (i + 1) + ' von ' + lanes.length + ' …';
+      await new Promise(z => setTimeout(z, 0));
+      if (!l.src && small) l.src = await toMp3(l.buf);
+      const src = l.src || { data: wav(l.buf), ext: 'wav', trim: 0 };
+      const file = 'spuren/' + (i + 1) + '.' + src.ext;
+      zip.file(file, src.data.slice(0));
+      const o = { file, trim: src.trim || 0, len: l.buf.duration }; KEYS.forEach(k => { o[k] = l[k]; });
+      meta.lanes.push(o);
+    }
+    zip.file('projekt.json', JSON.stringify(meta, null, 1));
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    const base = (lanes[0].name || 'Projekt').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Projekt';
+    await saveBlob(blob, 'Harp-Studio Projekt ' + base + ' ' + today() + '.zip', m);
+  } catch (err) { m.textContent = 'Projekt konnte nicht gespeichert werden. Bitte nochmals versuchen.'; }
+  $('bproj').disabled = false;
+};
+
+$('fproj').addEventListener('change', async e => {
+  const f = e.target.files[0], m = $('emsg'); if (!f) return;
+  e.target.value = '';
+  try {
+    stop();
+    m.textContent = 'Öffne Projekt …';
+    await loadLib(JSZIP, 'JSZip');
+    const zip = await JSZip.loadAsync(f), pj = zip.file('projekt.json');
+    if (!pj) { m.textContent = 'Das ist keine Harp-Studio-Projektdatei.'; return; }
+    const meta = JSON.parse(await pj.async('string')), out = [];
+    for (const [i, o] of (meta.lanes || []).entries()) {
+      m.textContent = 'Lade Spur ' + (i + 1) + ' von ' + meta.lanes.length + ' …';
+      const zf = zip.file(String(o.file)); if (!zf) continue;
+      const ab = await zf.async('arraybuffer'), ext = ((String(o.file).match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'wav').toLowerCase();
+      const trim = Math.max(0, +o.trim || 0);
+      const buf = cut(await ac().decodeAudioData(ab.slice(0)), trim, +o.len || 0);
+      const l = { id: 'l' + (++seq), buf, src: { data: ab, ext, trim }, name: 'Spur', off: 0, vol: 100, pan: 0, rev: 0, flt: false, cmp: false, vc: false, eqp: 69, eqd: 0, bas: 0, tre: 0, amp: 0, ech: 0, echt: 350, mute: false, solo: false, open: false, color: COL[(seq - 1) % COL.length] };
+      KEYS.forEach(k => { if (o[k] !== undefined) l[k] = k === 'name' || k === 'color' ? String(o[k]) : o[k]; });
+      if (!/^#[0-9a-f]{3,8}$/i.test(l.color)) l.color = COL[(seq - 1) % COL.length];
+      out.push(l);
+    }
+    if (!out.length) { m.textContent = 'Im Projekt wurden keine Spuren gefunden.'; return; }
+    snap();
+    lanes = out; sel = null; pos = 0; cur = out[out.length - 1].id;
+    render();
+    m.textContent = 'Projekt geöffnet: ' + out.length + ' Spuren.';
+    say('Projekt geöffnet. Du kannst weiter bearbeiten und neue Spuren dazu aufnehmen.');
+  } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Harp-Studio-Projektdatei (.zip)?'; }
+});
+
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('bplay').click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
+});
+
+const ro = new ResizeObserver(draw);
+ro.observe($('lanes'));
+draw();
+}
+</script>
+</body>
+</html>
