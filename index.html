@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Harp-Studio</title>
 <meta name="claude:search" content="Ein kleines Mehrspur-Aufnahmestudio im Browser. Man lädt einen Backing Track, nimmt beliebig viele Spuren (Mundharmonika, Gesang, Gitarre) dazu auf, während alle anderen Spuren mitlaufen, schneidet und blendet Aufnahmen, mischt Lautstärke, Panorama und Hall pro Spur und speichert das Ergebnis als MP3. Anthrazitfarbenes Mischpult mit senfgelben Akzenten wie ein altes Blues-Plakat, farbigen Wellenform-Spuren, verchromter Mundharmonika im Kopf und roter Aufnahmetaste. Ähnlich Audacity, BandLab oder GarageBand.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
 <style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Alfa Slab One";src:url(alfa-slab-one.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#efeeea,#121316);--card:light-dark(#ffffff,#1d1f23);--ink:light-dark(#121a2e,#e9edf5);--blue:#26292f;--deep:#1b1d21;--gold:#e8b22e;--chrome:light-dark(#e2dfd6,#30333a);--mut:light-dark(#5f5a50,#a9a395);--red:#e0412f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -575,7 +576,7 @@ $('brec').onclick = () => { if (rec) recStop(); else recStart(); };
 function lame() {
   return window.lamejs ? Promise.resolve() : new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+    s.src = 'lame.min.js';
     s.onload = ok; s.onerror = no;
     document.head.appendChild(s);
   });
@@ -694,7 +695,7 @@ function lag(a, b) {
   }
   return bl;
 }
-const JSZIP ='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const JSZIP = 'jszip.min.js';
 const KEYS = ['name', 'off', 'vol', 'pan', 'rev', 'flt', 'cmp', 'vc', 'eqp', 'eqd', 'bas', 'tre', 'amp', 'ech', 'echt', 'mute', 'solo', 'color', 'open'];
 
 $('bproj').onclick = async () => {
