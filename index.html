@@ -883,6 +883,7 @@ function lame() {
 }
 const i16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = clamp(f[i], -1, 1); o[i] = v < 0 ? v * 32768 : v * 32767; } return o; };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const stamp = () => { const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + '-' + String(d.getMinutes()).padStart(2, '0'); };
 
 $('bexp').onclick = async () => {
   const m = $('emsg');
@@ -905,8 +906,8 @@ $('bexp').onclick = async () => {
       if (i % (1152 * 400) === 0) { m.textContent = 'Erstelle MP3 … ' + Math.round(i / L.length * 100) + ' %'; await new Promise(z => setTimeout(z, 0)); }
     }
     const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
-    const base = (lanes[0] ? lanes[0].name : 'Aufnahme').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Aufnahme';
-    const blob = new Blob(out, { type: 'audio/mpeg' }), name = 'Musik-Studio ' + base + ' ' + today() + '.mp3';
+    const base = fileBase().slice(0, 60).trim();
+    const blob = new Blob(out, { type: 'audio/mpeg' }), name = base + ' ' + stamp() + '.mp3';
     if (dl) {
       try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
       catch (err) {
@@ -1028,7 +1029,7 @@ $('bproj').onclick = async () => {
   $('bproj').disabled = true;
   try {
     const blob = await makeZip(m);
-    await saveBlob(blob, 'Musik-Studio Projekt ' + fileBase() + ' ' + today() + '.zip', m);
+    await saveBlob(blob, 'Projekt ' + fileBase().slice(0, 60).trim() + ' ' + stamp() + '.zip', m);
   } catch (err) { m.textContent = 'Projekt konnte nicht gespeichert werden. Bitte nochmals versuchen.'; }
   $('bproj').disabled = false;
 };
@@ -1243,7 +1244,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-23e';
+const APP_VERSION = '2026-12-23f';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
