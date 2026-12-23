@@ -70,6 +70,15 @@ h1,h2{line-height:1.05;margin:0}
 .meter{flex-basis:100%;height:6px;border-radius:3px;background:#363a42;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .05s}
 .meter i.hot{background:var(--red)}
+.micset{flex-basis:100%;font-size:14px;color:#cfc9bb}
+.micset summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px}
+.micset summary b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+.mrow label{flex:1 1 240px;display:block}
+.mrow select,.mrow input{display:block;width:100%;min-height:44px;margin-top:4px;border-radius:10px;border:0;background:#2c2f35;color:#fff;font:16px Archivo,sans-serif;padding:0 10px}
+.mchk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
+.mchk input{width:22px;height:22px;accent-color:#e8b22e;flex:none}
+.mhint{margin:8px 0 4px;color:#a9a395;font-size:13px;max-width:80ch}
 </style>
 <div class="bar"><div class="wrap">
 <button id="bplay" class="btn">▶ Abspielen</button>
@@ -79,6 +88,19 @@ h1,h2{line-height:1.05;margin:0}
 <input type="file" id="fadd" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov,.aif,.aiff" hidden>
 <span id="time">0:00 / 0:00</span>
 <div class="meter"><i id="lvl"></i></div>
+<details class="micset" id="micset">
+<summary>Mikrofon: <b id="micname">Standard</b></summary>
+<div class="mrow">
+<label>Mikrofon<select id="mic"><option value="">Standard (vom Gerät gewählt)</option></select></label>
+<button type="button" class="btn" id="micscan">Mikrofone suchen</button>
+</div>
+<label class="mchk"><input type="checkbox" id="aec"> Ohne Kopfhörer aufnehmen (Echo-Unterdrückung, Backing Track über Lautsprecher)</label>
+<div class="mrow">
+<label>Verzögerungs-Korrektur für dieses Mikrofon (ms)<input type="number" id="lat" step="10" value="0"></label>
+<button type="button" class="btn" id="latlearn">Aus letzter Aufnahme übernehmen</button>
+</div>
+<p class="mhint">Ein neues Mikrofon einstecken, dann «Mikrofone suchen» antippen und es auswählen. Bei Bluetooth-Kopfhörern spielst du leicht zu spät: Rück die erste Aufnahme mit «✥ Verschieben» in den Takt und tippe dann «Aus letzter Aufnahme übernehmen». Ab dann sitzt jede Aufnahme mit diesem Mikrofon automatisch richtig.</p>
+</details>
 </div></div>
 
 <style>
@@ -624,7 +646,15 @@ $('fadd').addEventListener('change', async e => {
 async function recStart() {
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const base = { echoCancellation: $('aec').checked, noiseSuppression: false, autoGainControl: false };
+    const want = $('mic').value;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: want ? Object.assign({ deviceId: { exact: want } }, base) : base }); }
+    catch (e1) {
+      if (!want || (e1 && e1.name === 'NotAllowedError')) throw e1;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: base });
+      say('Das gewählte Mikrofon ist nicht verfügbar. Ich nehme mit dem Standard-Mikrofon auf.');
+    }
+    micScan(true);
   } catch (err) {
     say(inClaude
       ? 'In dieser Ansicht ist das Mikrofon gesperrt. Öffne die HTML-Datei auf dem Laptop in Chrome, oder nimm mit einer Recorder-App auf und lade die Aufnahme mit «＋ Datei laden».'
@@ -651,7 +681,8 @@ async function recStart() {
   const tick = () => { if (!rec) return; pos = p0 + Math.max(0, c.currentTime - when); draw(); rec.raf = requestAnimationFrame(tick); };
   tick();
   const at = stream.getAudioTracks()[0], st = at && at.getSettings ? at.getSettings() : {};
-  rec.est = -((c.outputLatency || 0) + (c.baseLatency || 0) + (st.latency || 0)) * 1000;
+  rec.est = -((c.outputLatency || 0) + (c.baseLatency || 0) + (st.latency || 0)) * 1000 - (+$('lat').value || 0);
+  rec.mic = (at && at.label) || micLabel();
   $('brec').textContent = '■ Stopp';
   $('brec').classList.add('on');
   $('bplay').disabled = true;
@@ -680,11 +711,60 @@ function recStop() {
     o += ch.length;
   }
   const k = lanes.length + 1;
-  addLane('Spur ' + k, buf, { off: r.p0 * 1000 + r.est, vol: 110, rev: 25, flt: true, cmp: true });
+  const nl = addLane('Spur ' + k, buf, { off: r.p0 * 1000 + r.est, vol: 110, rev: 25, flt: true, cmp: true });
+  lastRec = { id: nl.id, off: nl.off, mic: micKey() };
   pos = r.p0;
   draw();
   say('Spur aufgenommen. Name antippen zum Umbenennen, auf der Wellenform ziehen zum Markieren und Schneiden.');
 }
+/* ---------- Mikrofon-Auswahl und Verzögerungs-Korrektur ---------- */
+let lastRec = null, MS = {};
+try { MS = JSON.parse(localStorage.getItem('hs-mic') || '{}'); } catch (e) { MS = {}; }
+MS.lat = MS.lat || {};
+const msSave = () => { try { localStorage.setItem('hs-mic', JSON.stringify(MS)); } catch (e) {} };
+const micLabel = () => { const o = $('mic').selectedOptions[0]; return o && o.value ? o.textContent : 'Standard'; };
+const micKey = () => micLabel();
+function micShow() {
+  $('micname').textContent = micLabel();
+  $('lat').value = MS.lat[micKey()] || 0;
+}
+async function micScan(quiet) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  let list = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  let ins = list.filter(d => d.kind === 'audioinput');
+  if (!quiet && ins.length && !ins.some(d => d.label)) {
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); }
+    catch (e) { say(inClaude ? 'In dieser Ansicht ist das Mikrofon gesperrt. Öffne das Harp-Studio über hampiegli.github.io/harp-studio.' : 'Ohne Erlaubnis für das Mikrofon kann ich die Namen nicht anzeigen.'); }
+    list = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    ins = list.filter(d => d.kind === 'audioinput');
+  }
+  const sel = $('mic'), keep = sel.value || MS.id || '';
+  const opts = [el('option', { value: '' }, ['Standard (vom Gerät gewählt)'])];
+  ins.filter(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
+    .forEach((d, i) => opts.push(el('option', { value: d.deviceId }, [d.label || 'Mikrofon ' + (i + 1)])));
+  sel.replaceChildren(...opts);
+  const byLabel = MS.label && [...sel.options].find(o => o.value && o.textContent === MS.label);
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : byLabel ? byLabel.value : '';
+  micShow();
+  if (!quiet) say((opts.length - 1) + ' Mikrofon' + (opts.length === 2 ? '' : 'e') + ' gefunden. Wähle oben das gewünschte aus.');
+}
+$('mic').addEventListener('change', () => { MS.id = $('mic').value; MS.label = $('mic').value ? micLabel() : ''; msSave(); micShow(); say('Mikrofon gewählt: ' + micLabel() + '.'); });
+$('micscan').onclick = () => micScan(false);
+$('aec').checked = !!MS.aec;
+$('aec').addEventListener('change', () => { MS.aec = $('aec').checked; msSave(); });
+$('lat').addEventListener('change', () => { MS.lat[micKey()] = Math.round(+$('lat').value || 0); msSave(); });
+$('latlearn').onclick = () => {
+  const l = lastRec && lanes.find(x => x.id === lastRec.id);
+  if (!l) { say('Zuerst eine Spur aufnehmen und sie mit «✥ Verschieben» in den Takt bringen.'); return; }
+  const d = Math.round(lastRec.off - l.off);
+  if (!d) { say('Die letzte Aufnahme wurde nicht verschoben, es gibt nichts zu übernehmen.'); return; }
+  MS.lat[lastRec.mic] = Math.round((MS.lat[lastRec.mic] || 0) + d); msSave(); micShow();
+  lastRec.off = l.off;
+  say('Korrektur für «' + lastRec.mic + '» gespeichert: ' + MS.lat[lastRec.mic] + ' ms. Neue Aufnahmen mit diesem Mikrofon sitzen ab jetzt automatisch.');
+};
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => micScan(true));
+micScan(true);
+
 $('brec').onclick = () => { if (rec) recStop(); else recStart(); };
 
 function lame() {
