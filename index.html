@@ -2,238 +2,295 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Harp-Studio</title>
-<meta name="claude:search" content="Ein kleines Mehrspur-Aufnahmestudio im Browser. Man lädt einen Backing Track, nimmt beliebig viele Spuren (Mundharmonika, Gesang, Gitarre) dazu auf, während alle anderen Spuren mitlaufen, schneidet und blendet Aufnahmen, mischt Lautstärke, Panorama und Hall pro Spur und speichert das Ergebnis als MP3. Anthrazitfarbenes Mischpult mit senfgelben Akzenten wie ein altes Blues-Plakat, farbigen Wellenform-Spuren, verchromter Mundharmonika im Kopf und roter Aufnahmetaste. Ähnlich Audacity, BandLab oder GarageBand.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Musik-Studio</title>
+<meta name="claude:search" content="Ein Mehrspur-Aufnahmestudio im Browser für Handy und Computer. Man wählt einen Backing Track aus der eigenen Sammlung, passt Tempo und Tonart an, nimmt beliebig viele Spuren mit einem beliebigen Mikrofon auf, schneidet, mischt mit Effekten und legt Projekte in Ordnern ab oder exportiert MP3. Dunkles, ruhiges Studio-Design mit senfgelbem Akzent, farbigen Wellenform-Spuren, grosser Abspiel- und roter Aufnahmetaste, Navigation unten auf dem Handy und links am Computer. Ähnlich GarageBand, BandLab oder Audacity.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#26292f">
+<meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Harp-Studio">
+<meta name="apple-mobile-web-app-title" content="Musik-Studio">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Alfa Slab One";src:url(alfa-slab-one.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#efeeea,#121316);--card:light-dark(#ffffff,#1d1f23);--ink:light-dark(#121a2e,#e9edf5);--blue:#26292f;--deep:#1b1d21;--gold:#e8b22e;--chrome:light-dark(#e2dfd6,#30333a);--mut:light-dark(#5f5a50,#a9a395);--red:#e0412f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#111214;--s1:#18191d;--s2:#202227;--s3:#2a2d33;--line:#2c2f35;--ink:#eeeceb;--mut:#9b9a96;--gold:#e8b22e;--gold2:#f3c64d;--red:#e5484d;--deep:#0c0d0f;--nav:64px;--dock:92px;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2{line-height:1.05;margin:0}
-.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:600 16px Archivo,sans-serif;cursor:pointer;transition:transform .1s,filter .15s}
-.btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}
-.btn.ghost{background:var(--chrome);color:var(--ink)}
-.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.btn:disabled{opacity:.4;cursor:default;filter:none;transform:none}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+svg{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;background:var(--s3);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap}
+.btn:hover{background:#34373e}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--gold);color:#16130a}.btn.pri:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn svg{width:18px;height:18px}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hint{color:var(--mut);font-size:14px;margin:8px 0 0}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--blue);color:#fff;padding:26px 0 0;overflow:hidden}
-.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px}
-.top h1{font:400 clamp(38px,7.5vw,60px)/1 "Alfa Slab One",Georgia,serif;letter-spacing:.01em}
-.top h1 span{color:var(--gold)}
-.top p{margin:10px 0 26px;color:#cfc9bb;max-width:52ch}
-.harp{width:clamp(180px,32vw,340px);display:block;margin-bottom:-14px}
-@media(max-width:560px){.top .wrap{grid-template-columns:1fr}.harp{width:220px;justify-self:end}}
+.app{min-height:100dvh;padding-bottom:calc(var(--nav) + var(--dock) + var(--safe) + 16px)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(17,18,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;flex:none;border-radius:9px}
+.ttl{flex:1}
+.ttl b{display:block;font-size:17px;font-weight:800}
+.ttl small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .btn{min-height:40px;padding:0 12px}
+.top .lbl{display:none}
+@media(min-width:600px){.top .lbl{display:inline}}
 </style>
-<header class="top"><div class="wrap">
-<div>
-<h1>Harp-<span>Studio</span></h1>
-<p>Backing Track wählen, Tempo und Tonart anpassen, beliebig viele Spuren dazu aufnehmen, schneiden, mischen und in deiner Projekt-Bibliothek ablegen.</p>
-</div>
-<svg class="harp" viewBox="0 0 340 120" aria-hidden="true">
-<g stroke="#e8b22e" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"><path d="M300 22q14 -10 28 0"/><path d="M296 8q22 -16 40 0"/></g>
-<rect x="6" y="30" width="300" height="84" rx="14" fill="#111215"/>
-<rect x="6" y="30" width="300" height="34" rx="12" fill="#e4e8ef"/>
-<rect x="6" y="80" width="300" height="34" rx="12" fill="#c3c9d4"/>
-<rect x="14" y="36" width="284" height="6" rx="3" fill="#fff" opacity=".7"/>
-<rect x="6" y="62" width="300" height="20" fill="#2b1a10"/>
-<g fill="#0b0f1c"><rect x="22" y="66" width="18" height="12" rx="3"/><rect x="50" y="66" width="18" height="12" rx="3"/><rect x="78" y="66" width="18" height="12" rx="3"/><rect x="106" y="66" width="18" height="12" rx="3"/><rect x="134" y="66" width="18" height="12" rx="3"/><rect x="162" y="66" width="18" height="12" rx="3"/><rect x="190" y="66" width="18" height="12" rx="3"/><rect x="218" y="66" width="18" height="12" rx="3"/><rect x="246" y="66" width="18" height="12" rx="3"/><rect x="274" y="66" width="18" height="12" rx="3"/></g>
-<g fill="#26292f" font-family="Archivo,sans-serif" font-weight="800" font-size="11" text-anchor="middle"><text x="31" y="55">1</text><text x="59" y="55">2</text><text x="87" y="55">3</text><text x="115" y="55">4</text><text x="143" y="55">5</text><text x="171" y="55">6</text><text x="199" y="55">7</text><text x="227" y="55">8</text><text x="255" y="55">9</text><text x="283" y="55">10</text></g>
-</svg>
-</div></header>
+<div class="app">
+<header class="top">
+<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f2126"/><g fill="#e8b22e"><rect x="12" y="26" width="6" height="12" rx="3"/><rect x="21" y="18" width="6" height="28" rx="3"/><rect x="30" y="12" width="6" height="40" rx="3"/><rect x="39" y="20" width="6" height="24" rx="3"/></g><circle cx="51" cy="32" r="5" fill="#e5484d"/></svg>
+<div class="ttl"><b>Musik-Studio</b><small id="ptitle">Neues Projekt</small></div>
+<button class="btn" id="tsave" title="Projekt in der Bibliothek speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span class="lbl">Speichern</span></button>
+<button class="btn pri" id="texp" title="Als MP3 exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">MP3</span></button>
+</header>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
-.bar .btn{background:#363a42}
-.btn.rec{background:var(--red)!important}
-.btn.rec.on{animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.55}}
-#bplay{background:var(--gold)!important;color:#1b1d21;min-width:120px}
-#time{font:800 20px Archivo,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;letter-spacing:.02em}
-.meter{flex-basis:100%;height:6px;border-radius:3px;background:#363a42;overflow:hidden}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav) + var(--safe));padding-bottom:var(--safe);display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);border-top:1px solid var(--line)}
+.nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;cursor:pointer}
+.nav svg{width:22px;height:22px}
+.nav button[aria-current=page]{color:var(--gold)}
+.view{display:none;padding:16px;max-width:1100px;margin:0 auto}
+.view.on{display:block}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.vh h1{font-size:26px;font-weight:800}
+.vh p{margin:4px 0 0;color:var(--mut);font-size:14px}
+@media(min-width:900px){
+ .app{padding-left:220px;padding-bottom:calc(var(--dock) + 24px)}
+ .nav{top:0;right:auto;width:220px;height:auto;padding:76px 12px 12px;grid-template-columns:1fr;grid-auto-rows:min-content;gap:4px;border-top:0;border-right:1px solid var(--line)}
+ .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:10px;font-size:15px}
+ .nav button[aria-current=page]{background:var(--s2)}
+ .top{position:fixed;left:0;right:0;z-index:40}
+ .app>main{padding-top:58px}
+ .view{padding:24px 32px}
+}
+</style>
+<nav class="nav" aria-label="Bereiche">
+<button data-tab="studio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 10v4"/></svg>Studio</button>
+<button data-tab="tracks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Tracks</button>
+<button data-tab="projekte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projekte</button>
+<button data-tab="einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Einstellungen</button>
+</nav>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;height:var(--dock);background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.dock .meter{position:absolute;left:0;right:0;top:0;height:3px;background:transparent}
 .meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .05s}
 .meter i.hot{background:var(--red)}
-.micset{flex-basis:100%;font-size:14px;color:#cfc9bb}
-.micset summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px}
-.micset summary b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
-.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
-.mrow label{flex:1 1 240px;display:block}
-.mrow select,.mrow input{display:block;width:100%;min-height:44px;margin-top:4px;border-radius:10px;border:0;background:#2c2f35;color:#fff;font:16px Archivo,sans-serif;padding:0 10px}
-.mchk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
-.mchk input{width:22px;height:22px;accent-color:#e8b22e;flex:none}
-.mhint{margin:8px 0 4px;color:#a9a395;font-size:13px;max-width:80ch}
+#time{white-space:pre-line;line-height:1.35;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#time::first-line{font-size:17px;color:var(--ink)}
+#time{color:var(--mut)}
+.tc{display:flex;align-items:center;gap:14px}
+.rb{display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;transition:transform .08s,background .15s}
+.rb:active{transform:scale(.93)}
+.rb.sm{width:44px;height:44px;background:var(--s3);color:var(--ink)}
+.rb.sm svg{width:20px;height:20px}
+#bplay{width:60px;height:60px;background:var(--gold);color:#16130a}
+#bplay svg{width:26px;height:26px}
+#bplay:disabled{opacity:.4}
+#brec{width:60px;height:60px;background:var(--s3);color:var(--red);border:3px solid var(--red)}
+#brec svg{width:26px;height:26px}
+#brec.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(229,72,77,.18)}}
+.dr{justify-self:end;display:flex;gap:8px;align-items:center}
+.addf{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s3);cursor:pointer}
+.addf svg{width:20px;height:20px}
+@media(min-width:900px){.dock{left:220px;bottom:0;border-radius:0}}
 </style>
-<div class="bar"><div class="wrap">
-<button id="bplay" class="btn">▶ Abspielen</button>
-<button id="bstop" class="btn" aria-label="Zum Anfang">⏮</button>
-<button id="brec" class="btn rec">● Aufnehmen</button>
-<label class="btn" for="fadd">＋ Datei laden</label>
-<input type="file" id="fadd" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov,.aif,.aiff" hidden>
-<span id="time">0:00 / 0:00</span>
+<div class="dock" role="toolbar" aria-label="Transport">
 <div class="meter"><i id="lvl"></i></div>
-<details class="micset" id="micset">
-<summary>Mikrofon: <b id="micname">Standard</b></summary>
-<div class="mrow">
-<label>Mikrofon<select id="mic"><option value="">Standard (vom Gerät gewählt)</option></select></label>
-<button type="button" class="btn" id="micscan">Mikrofone suchen</button>
+<span id="time">0:00.0
+0:00.0</span>
+<div class="tc">
+<button class="rb sm" id="bstop" aria-label="Zum Anfang" title="Zum Anfang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button class="rb" id="bplay" aria-label="Abspielen" title="Abspielen (Leertaste)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+<button class="rb" id="brec" aria-label="Aufnehmen" title="Aufnehmen (R)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg></button>
 </div>
-<label class="mchk"><input type="checkbox" id="aec"> Ohne Kopfhörer aufnehmen (Echo-Unterdrückung, Backing Track über Lautsprecher)</label>
-<div class="mrow">
-<label>Verzögerungs-Korrektur für dieses Mikrofon (ms)<input type="number" id="lat" step="10" value="0"></label>
-<button type="button" class="btn" id="latlearn">Aus letzter Aufnahme übernehmen</button>
+<div class="dr">
+<label class="addf" for="fadd" title="Audiodatei als Spur laden" aria-label="Audiodatei als Spur laden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>
+<input type="file" id="fadd" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov,.aif,.aiff" hidden>
 </div>
-<p class="mhint">Ein neues Mikrofon einstecken, dann «Mikrofone suchen» antippen und es auswählen. Bei Bluetooth-Kopfhörern spielst du leicht zu spät: Rück die erste Aufnahme mit «✥ Verschieben» in den Takt und tippe dann «Aus letzter Aufnahme übernehmen». Ab dann sitzt jede Aufnahme mit diesem Mikrofon automatisch richtig.</p>
-</details>
-</div></div>
+</div>
 
 <style>
-main{padding-top:20px}
-.msg{background:var(--card);border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 16px;font-size:15px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-bottom:14px}
-.tools b{font-size:14px;margin:0 6px 0 4px}
-.tools .btn{min-height:40px;padding:0 12px;font-size:14px;background:var(--chrome);color:var(--ink)}
-.tools #eUndo{margin-left:auto}
-.tools #eMove[aria-pressed=true]{background:var(--gold);color:#1b1d21}
-body.moving .lane canvas{cursor:grab;touch-action:none}
-.lanes{display:grid;gap:12px}
-.lane{background:var(--deep);border-radius:14px;padding:12px;border-left:6px solid var(--c);color:#fff}
-.lane.cur{box-shadow:0 0 0 2px var(--c)}
-.lh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.lh input{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:#fff;font:800 17px Archivo,sans-serif;padding:0 8px}
-.lh input:hover,.lh input:focus{background:#2c2f35}
-.lh button{min-height:40px;min-width:44px;border-radius:8px;border:0;background:#363a42;color:#fff;font:600 14px Archivo,sans-serif;cursor:pointer;padding:0 12px}
-.lh button.m{background:#f0c9bf;color:#1b1d21}
-.lh button.s{background:var(--gold);color:#1b1d21}
-.lane canvas{width:100%;height:90px;border-radius:8px;background:#111215;cursor:crosshair;display:block;touch-action:pan-y}
-.lane.off canvas{opacity:.35}
-details{margin-top:8px}
-summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex;align-items:center}
-.lc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 22px;margin-top:6px}
-.lc label{font-size:13px;color:#cfc9bb}
-.lc output{float:right;color:#fff;font-variant-numeric:tabular-nums}
-.lc input[type=range]{width:100%;height:36px;accent-color:var(--c)}
-.lc .chk{display:flex;align-items:center;gap:8px;min-height:36px}
-.lc .chk input{width:20px;height:20px;accent-color:var(--c)}
-.tip{grid-column:1/-1;font-size:13px;color:#a9a395;margin:0}
-.posr{display:flex;gap:6px;align-items:center;margin-top:4px}
-.posr input{width:100%;min-height:36px;border-radius:8px;border:0;background:#2c2f35;color:#fff;font:16px Archivo,sans-serif;padding:0 8px}
-.posr button{min-width:44px;min-height:36px;border:0;border-radius:8px;background:#363a42;color:#fff;font-weight:600;cursor:pointer}
-.empty{background:var(--card);border:2px dashed var(--chrome);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
-.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;padding:24px 0 44px}
-.box{background:var(--card);border-radius:14px;padding:18px}
-.box h2{font-size:20px;margin-bottom:12px}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-#emsg{grid-column:1/-1;margin:0;font-weight:600}
-.lib{grid-column:1/-1}
-.upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--gold);color:#1b1d21;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--gold);color:#16130a;border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .upd[hidden]{display:none}
 .upd>div{flex:1 1 220px}
-.upd b{display:block;font-size:16px}
+.upd b{display:block}
 .upd small{display:block;font-size:13px;margin-top:2px}
-.upd .btn{background:#1b1d21;color:#fff}
-.upd .btn.ghost{background:rgba(0,0,0,.12);color:#1b1d21}
-.ver{color:var(--mut);font-size:13px;padding:0 0 40px}
-.ver button{min-height:40px;border:0;border-radius:10px;background:var(--chrome);color:var(--ink);font:600 13px Archivo,sans-serif;padding:0 12px;cursor:pointer}
-.lib .cur{margin:-4px 0 12px;color:var(--mut);font-size:15px}
-.lib .cur b{color:var(--ink)}
-#lsearch,.srch{width:100%;min-height:44px;margin:14px 0 6px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 12px}
-.fold{margin-top:10px}
-.fold>summary{font-weight:800;font-size:16px;color:var(--ink);min-height:40px}
-.fold>summary span{color:var(--mut);font-weight:400}
-.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--chrome)}
-.pr .pn{flex:1 1 180px}
-.pr .pn b{display:block;font-size:16px}
-.pr .pn small{color:var(--mut);font-size:13px}
-.pr button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:var(--chrome);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
-.pr button.go{background:var(--gold);color:#1b1d21}
-.pr button.warn{background:var(--red);color:#fff}
-.zipx{margin-top:18px}
-.zipx summary{color:var(--mut);font-size:14px}
-.zipx .row{margin-top:10px}
-dialog{border:0;border-radius:16px;padding:22px;background:var(--card);color:var(--ink);width:min(92vw,440px)}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-dialog h2{font-size:20px;margin-bottom:14px}
-dialog label{display:block;font-weight:600;margin-bottom:12px}
-dialog input{display:block;width:100%;min-height:44px;margin-top:4px;border-radius:10px;border:2px solid var(--chrome);background:var(--bg);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
-.tp{grid-column:1/-1;border-top:1px solid #33363c;padding-top:8px;margin-top:4px}
-.tp b{font-size:14px;color:#e8b22e}
-.tp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 22px}
-.tp button{min-height:40px;border:0;border-radius:8px;background:#e8b22e;color:#1b1d21;font:600 14px Archivo,sans-serif;cursor:pointer;padding:0 14px;margin-top:6px}
-#pq{flex-basis:100%;min-height:44px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
-.btn.big{background:var(--gold);color:#1b1d21;min-height:54px;font-size:18px;padding:0 28px}
+.upd .btn{background:#16130a;color:#fff}
+.upd .btn.ghost{background:rgba(0,0,0,.1);color:#16130a;border-color:transparent}
+.msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#d6d3cc}
+.msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:7px}
+.tools{display:flex;gap:8px;align-items:center;margin:0 -16px 14px;padding:0 16px}
+.tools .btn{flex:none;min-height:38px;padding:0 12px;font-size:14px;border-radius:19px;background:var(--s2);border-color:var(--line)}
+.tools .sep{flex:none;width:1px;height:24px;background:var(--line)}
+.tools #eMove[aria-pressed=true]{background:var(--gold);color:#16130a;border-color:var(--gold)}
+body.moving .lane canvas{cursor:grab;touch-action:none}
+.lanes{display:grid;gap:10px}
+.lane{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;position:relative;overflow:hidden}
+.lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.lane.cur{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.lh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.lh input{flex:1;min-height:36px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:16px;padding:0 6px}
+.lh input:hover,.lh input:focus{background:var(--s2)}
+.lh button{min-height:34px;min-width:36px;border-radius:8px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:13px;cursor:pointer;padding:0 8px}
+.lh button.m{background:#5b2b2d;border-color:#7a3a3d;color:#ffd5d6}
+.lh button.s{background:var(--gold);border-color:var(--gold);color:#16130a}
+.lane canvas{width:100%;height:76px;border-radius:8px;background:var(--deep);cursor:crosshair;display:block;touch-action:pan-y}
+.lane.off canvas{opacity:.3}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+details[open]>summary::before{transform:rotate(45deg)}
+.lc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px 24px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.lc label{font-size:13px;color:var(--mut)}
+.lc output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.lc input[type=range]{width:100%;height:34px;accent-color:var(--c)}
+.lc .chk{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--ink)}
+.lc .chk input{width:18px;height:18px;accent-color:var(--c)}
+.tip{grid-column:1/-1;font-size:12px;color:var(--mut);margin:0}
+.posr{display:flex;gap:6px;align-items:center;margin-top:4px}
+.posr input{width:100%;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 8px}
+.posr button{min-width:44px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--s2);font-weight:600;cursor:pointer}
+.tp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.tp b{font-size:13px;color:var(--gold)}
+.tp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px 24px}
+.tp button{min-height:38px;border:0;border-radius:10px;background:var(--gold);color:#16130a;font-weight:700;font-size:14px;cursor:pointer;padding:0 14px;margin-top:6px}
+.empty{border:1.5px dashed var(--s3);border-radius:16px;padding:32px 20px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:20px;margin-bottom:6px}
+.empty .row{justify-content:center;margin:16px 0 10px}
+.empty small{font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
 </style>
-<main class="wrap">
-<div class="upd" id="upd" hidden><div><b id="updtxt">Neue Version verfügbar.</b><small id="updwarn">Nicht gespeicherte Spuren gehen beim Aktualisieren verloren. Vorher in der Bibliothek speichern.</small></div><button type="button" class="btn" id="bupnow">Jetzt aktualisieren</button><button type="button" class="btn ghost" id="bupl">Später</button></div>
-<p class="msg" id="msg">Kopfhörer ins Mikrofon stecken. Bei jeder Aufnahme hörst du alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
-
-<div class="tools" role="toolbar" aria-label="Bearbeiten">
-<button class="btn" id="eMove" aria-pressed="false">✥ Verschieben</button>
-<b>Auswahl:</b>
+<main>
+<section class="view on" id="v-studio" data-view="studio">
+<div class="upd" id="upd" hidden><div><b id="updtxt">Neue Version verfügbar.</b><small id="updwarn">Nicht gespeicherte Spuren gehen beim Aktualisieren verloren. Vorher speichern.</small></div><button type="button" class="btn" id="bupnow">Jetzt aktualisieren</button><button type="button" class="btn ghost" id="bupl">Später</button></div>
+<p class="msg" id="msg">Kopfhörer anschliessen, Backing Track wählen und auf Aufnehmen tippen. Du hörst alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
+<div class="tools scroll" role="toolbar" aria-label="Bearbeiten">
+<button class="btn" id="eMove" aria-pressed="false" title="Spuren durch Ziehen verschieben">Verschieben</button>
+<span class="sep"></span>
 <button class="btn" id="eCut">Ausschneiden</button>
-<button class="btn" id="eCrop">Nur Auswahl behalten</button>
+<button class="btn" id="eCrop">Zuschneiden</button>
 <button class="btn" id="eSil">Stille</button>
 <button class="btn" id="eFin">Einblenden</button>
 <button class="btn" id="eFout">Ausblenden</button>
 <button class="btn" id="eNorm">Normalisieren</button>
-<button class="btn" id="eUndo">↶ Rückgängig</button>
+<span class="sep"></span>
+<button class="btn" id="eUndo" title="Rückgängig (Strg+Z)">Rückgängig</button>
 </div>
-
 <div class="lanes" id="lanes"></div>
-<div class="empty" id="empty">Noch keine Spuren. Hol einen Backing Track aus <a href="#tlist">«Meine Backing Tracks»</a>, lade ihn mit «＋ Datei laden», öffne ein <a href="#llist">gespeichertes Projekt</a> oder nimm direkt auf.<br>Möglich: MP3, WAV, M4A, FLAC, OGG, Opus und Videos (MP4, WebM). Bei Videos wird nur der Ton übernommen.</div>
+<div class="empty" id="empty">
+<h2>Leg los</h2>
+<div>Wähle einen Backing Track oder nimm direkt auf.</div>
+<div class="row"><button class="btn pri" data-go="tracks">Backing Track wählen</button><button class="btn" data-go="projekte">Projekt öffnen</button></div>
+<small>Auf einer Spur ziehen markiert einen Bereich zum Schneiden. Antippen setzt den Abspielkopf.</small>
+</div>
+</section>
 
-<section class="exp">
-<div class="box">
-<h2>Fertiger Song</h2>
-<button id="bexp" class="btn big">MP3 speichern</button>
-<p class="hint">Alle hörbaren Spuren zusammengemischt, zum Anhören und Teilen.</p>
-</div>
-<div class="box lib">
-<h2>Meine Backing Tracks</h2>
-<p class="cur">Einmal ablegen, jederzeit mit «Verwenden» ins Projekt holen.</p>
-<div class="row">
-<label class="btn" for="ftr">＋ Tracks hinzufügen</label>
-<input type="file" id="ftr" multiple accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov" hidden>
-</div>
-<input type="search" id="tsearch" class="srch" placeholder="Tracks durchsuchen …" aria-label="Backing Tracks durchsuchen">
+<style>
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:4px}
+.card>p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.srch{width:100%;min-height:44px;margin:4px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 14px}
+.fold{margin-top:8px}
+.fold>summary{font-size:15px;color:var(--ink);font-weight:700;min-height:40px}
+.fold>summary span{color:var(--mut);font-weight:400}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 0;border-top:1px solid var(--line)}
+.pr .pn{flex:1 1 200px}
+.pr .pn b{display:block;font-size:15px}
+.pr .pn small{color:var(--mut);font-size:13px}
+.pr button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer}
+.pr button.go{background:var(--gold);color:#16130a;border-color:var(--gold)}
+.pr button.warn{background:var(--red);border-color:var(--red);color:#fff}
+.lib .cur{margin:0 0 12px;color:var(--mut);font-size:14px}
+.lib .cur b{color:var(--ink)}
+#pq{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:15px;padding:0 10px}
+#emsg{margin:0 0 14px;font-weight:600;font-size:14px;color:var(--gold)}
+#emsg:empty{display:none}
+dialog{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--s1);color:var(--ink);width:min(92vw,440px)}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+dialog h2{font-size:19px;margin-bottom:16px}
+dialog label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 12px}
+.set label.f{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.set select,.set input[type=number]{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 12px}
+.mchk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.mchk input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.kbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;color:var(--mut)}
+.kbd kbd{font:600 12px Archivo,sans-serif;color:var(--ink);background:var(--s3);border-radius:6px;padding:3px 8px;justify-self:start}
+</style>
+<section class="view" id="v-tracks" data-view="tracks">
+<div class="vh"><div><h1>Backing Tracks</h1><p>Einmal ablegen, jederzeit mit «Verwenden» ins Projekt holen.</p></div>
+<label class="btn pri" for="ftr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tracks hinzufügen</label>
+<input type="file" id="ftr" multiple accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov" hidden></div>
+<div class="card lib">
+<input type="search" id="tsearch" class="srch" placeholder="Tracks durchsuchen" aria-label="Backing Tracks durchsuchen">
 <div id="tlist"></div>
 </div>
-<div class="box lib">
-<h2>Meine Projekte</h2>
-<p class="cur" id="curp">Aktuell: neues, noch nicht gespeichertes Projekt</p>
-<div class="row">
-<button id="bsave" class="btn">In Bibliothek speichern</button>
-<button id="bnew" class="btn ghost">＋ Neues Projekt</button>
-</div>
-<input type="search" id="lsearch" placeholder="Projekte durchsuchen …" aria-label="Projekte durchsuchen">
+</section>
+
+<section class="view" id="v-projekte" data-view="projekte">
+<div class="vh"><div><h1>Projekte</h1><p id="curp">Aktuell: neues, noch nicht gespeichertes Projekt</p></div>
+<div class="row"><button id="bnew" class="btn">Neues Projekt</button><button id="bsave" class="btn pri">Speichern</button></div></div>
+<p id="emsg"></p>
+<div class="card lib">
+<input type="search" id="lsearch" class="srch" placeholder="Projekte durchsuchen" aria-label="Projekte durchsuchen">
 <div id="llist"></div>
-<details class="zipx">
-<summary>Als Datei sichern oder auf ein anderes Gerät übertragen</summary>
+</div>
+<div class="card">
+<h2>Fertiger Song</h2>
+<p>Alle hörbaren Spuren zusammengemischt als MP3, zum Anhören und Teilen.</p>
+<button id="bexp" class="btn pri">MP3 exportieren</button>
+</div>
+<div class="card">
+<h2>Sichern und übertragen</h2>
+<p>Die Bibliothek liegt nur in diesem Browser auf diesem Gerät. Eine ZIP-Datei sichert ein Projekt oder bringt es auf ein anderes Gerät oder zu Freunden.</p>
 <div class="row">
 <select id="pq" aria-label="Speicherformat"><option value="klein" selected>Kompakt (ca. 80 % kleiner)</option><option value="voll">Verlustfrei (gross)</option></select>
-<button id="bproj" class="btn">Als ZIP-Datei speichern</button>
-<label class="btn ghost" for="fproj">ZIP-Datei öffnen</label>
+<button id="bproj" class="btn">Als ZIP speichern</button>
+<label class="btn ghost" for="fproj">ZIP öffnen</label>
 <input type="file" id="fproj" accept=".zip,application/zip" hidden>
 </div>
-<p class="hint">Die Bibliothek liegt nur in diesem Browser auf diesem Gerät. Mach ab und zu eine ZIP-Sicherung, und nutze die ZIP-Datei, um ein Projekt auf ein anderes Gerät oder zu einem Freund zu bringen.</p>
-</details>
 </div>
+</section>
+
+<section class="view set" id="v-einstellungen" data-view="einstellungen">
+<div class="vh"><div><h1>Einstellungen</h1><p>Mikrofon, Verzögerung und App-Version.</p></div></div>
+<div class="card">
+<h2>Mikrofon</h2>
+<p>Aktuell: <b id="micname">Standard</b>. Neues Mikrofon einstecken, «Mikrofone suchen» tippen und auswählen. Funktioniert mit jedem USB-, Kabel- oder Bluetooth-Mikrofon.</p>
+<label class="f">Mikrofon<select id="mic"><option value="">Standard (vom Gerät gewählt)</option></select></label>
+<button type="button" class="btn" id="micscan">Mikrofone suchen</button>
+<label class="mchk"><input type="checkbox" id="aec"> Ohne Kopfhörer aufnehmen (Echo-Unterdrückung, Backing Track über Lautsprecher)</label>
+</div>
+<div class="card">
+<h2>Verzögerung</h2>
+<p>Bei Bluetooth-Kopfhörern spielst du leicht zu spät. Rück die erste Aufnahme mit «Verschieben» in den Takt und tippe dann «Aus letzter Aufnahme übernehmen». Der Wert gilt pro Mikrofon.</p>
+<label class="f">Korrektur für dieses Mikrofon (ms)<input type="number" id="lat" step="10" value="0"></label>
+<button type="button" class="btn" id="latlearn">Aus letzter Aufnahme übernehmen</button>
+</div>
+<div class="card">
+<h2>Tastenkürzel am Computer</h2>
+<div class="kbd"><kbd>Leertaste</kbd><span>Abspielen / Pause</span><kbd>R</kbd><span>Aufnahme starten / stoppen</span><kbd>Strg + Z</kbd><span>Rückgängig</span><kbd>Pos1</kbd><span>Zum Anfang</span></div>
+</div>
+<div class="card">
+<h2>App</h2>
+<p>Musik-Studio, Version <span id="ver"></span>. Updates werden erst nach deiner Bestätigung aktiv.</p>
+<button type="button" class="btn" id="bupd">Nach Updates suchen</button> <span id="vmsg" class="hint"></span>
+</div>
+</section>
+</main>
 <dialog id="dlg">
 <form method="dialog" id="dform">
 <h2 id="dtitle">Projekt speichern</h2>
@@ -241,16 +298,13 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:4px;border-radi
 <label>Ordner<input id="dfolder" list="dfolders" maxlength="60" placeholder="z. B. Blues, Übungen, Mit Freunden" autocomplete="off"></label>
 <datalist id="dfolders"></datalist>
 <div class="row">
-<button class="btn" value="ok" id="dok">Speichern</button>
-<button class="btn ghost" value="new" id="dnew">Als neues Projekt</button>
+<button class="btn pri" value="ok" id="dok">Speichern</button>
+<button class="btn" value="new" id="dnew">Als neues Projekt</button>
 <button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button>
 </div>
 </form>
 </dialog>
-<p class="hint" id="emsg"></p>
-</section>
-<footer class="ver">Harp-Studio, Version <span id="ver"></span> · <button type="button" id="bupd">Nach Updates suchen</button> <span id="vmsg"></span></footer>
-</main>
+</div>
 
 <script>
 {
@@ -262,6 +316,18 @@ const inClaude = !!window.claude, pk = new WeakMap();
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
 
 const say = t => { $('msg').textContent = t; };
+const IC = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', rec: '<circle cx="12" cy="12" r="7"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>' };
+const ico = (b, k) => { b.querySelector('svg').innerHTML = IC[k]; };
+function setPlay(on) { ico($('bplay'), on ? 'pause' : 'play'); $('bplay').setAttribute('aria-label', on ? 'Pause' : 'Abspielen'); }
+function setRec(on) { ico($('brec'), on ? 'stop' : 'rec'); $('brec').setAttribute('aria-label', on ? 'Aufnahme stoppen' : 'Aufnehmen'); }
+function showTab(t) {
+  document.querySelectorAll('.nav button').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.dataset.view === t));
+  window.scrollTo(0, 0);
+  if (t === 'studio') requestAnimationFrame(() => draw());
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
 function ac() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
@@ -312,7 +378,7 @@ function paint(l) {
 }
 function draw() {
   lanes.forEach(paint);
-  $('time').textContent = fmt(pos) + ' / ' + fmt(lanes.length ? total() : 0);
+  $('time').textContent = fmt(pos) + '\n' + fmt(lanes.length ? total() : 0);
   $('empty').hidden = lanes.length > 0;
   const has = !!(sel && lanes.find(l => l.id === sel.id));
   for (const id of ['eCut', 'eCrop', 'eSil', 'eFin', 'eFout']) $(id).disabled = !has;
@@ -392,9 +458,9 @@ function render() {
   for (const l of lanes) {
     const nm = el('input', { type: 'text', value: l.name, ariaLabel: 'Name der Spur' });
     nm.addEventListener('input', () => { l.name = nm.value; });
-    const mute = el('button', { type: 'button', className: l.mute ? 'm' : '' }); mute.textContent = l.mute ? 'Stumm' : 'Hörbar';
+    const mute = el('button', { type: 'button', className: l.mute ? 'm' : '', title: l.mute ? 'Stumm – antippen zum Einschalten' : 'Stummschalten', ariaLabel: 'Stumm' }); mute.textContent = 'M';
     mute.onclick = () => { snap(); l.mute = !l.mute; render(); if (play) start(); };
-    const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Nur diese Spur(en) hören' }); solo.textContent = 'Solo';
+    const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Solo: nur diese Spur(en) hören', ariaLabel: 'Solo' }); solo.textContent = 'S';
     solo.onclick = () => { l.solo = !l.solo; render(); if (play) start(); };
     const del = el('button', { type: 'button', ariaLabel: 'Spur löschen' }); del.textContent = '✕';
     del.onclick = () => { snap(); lanes = lanes.filter(x => x !== l); if (sel && sel.id === l.id) sel = null; render(); if (play) start(); say('Spur gelöscht. Mit «Rückgängig» zurückholen.'); };
@@ -405,7 +471,7 @@ function render() {
     pi.addEventListener('change', () => { snap(); setPos(+pi.value || 0); });
     const nb = (t, d) => { const b = el('button', { type: 'button' }); b.textContent = t; b.onclick = () => { snap(); setPos(l.off + d); }; return b; };
     const det = el('details', { open: !!l.open }, [
-      el('summary', {}, ['Klang und Position']),
+      el('summary', {}, ['Klang, Effekte, Tempo & Position']),
       el('div', { className: 'lc' }, [
         slider('Lautstärke', 0, 200, l.vol, v => v + ' %', v => { l.vol = v; const g = live(l, 'g'); if (g) g.gain.value = gainOf(l); }),
         slider('Panorama', -100, 100, l.pan, v => v === 0 ? 'Mitte' : (v < 0 ? 'L ' : 'R ') + Math.abs(v), v => { l.pan = v; const p = live(l, 'p'); if (p) p.pan.value = v / 100; }),
@@ -605,7 +671,7 @@ function stop() {
   play.src.forEach(s => { try { s.stop(); } catch (e) {} });
   cancelAnimationFrame(play.raf);
   play = null;
-  $('bplay').textContent = '▶ Abspielen';
+  setPlay(false);
 }
 function start() {
   if (!lanes.length || rec) return;
@@ -614,7 +680,7 @@ function start() {
   if (pos >= total() - 0.05) pos = 0;
   const p0 = pos;
   play = { n, src: startSources(c, n, when, p0), raf: 0 };
-  $('bplay').textContent = '❚❚ Pause';
+  setPlay(true);
   const tick = () => {
     if (!play) return;
     pos = p0 + Math.max(0, c.currentTime - when);
@@ -694,7 +760,7 @@ async function recStart() {
   const at = stream.getAudioTracks()[0], st = at && at.getSettings ? at.getSettings() : {};
   rec.est = -((c.outputLatency || 0) + (c.baseLatency || 0) + (st.latency || 0)) * 1000 - (+$('lat').value || 0);
   rec.mic = (at && at.label) || micLabel();
-  $('brec').textContent = '■ Stopp';
+  setRec(true);
   $('brec').classList.add('on');
   $('bplay').disabled = true;
   say('Aufnahme läuft ab ' + fmt(p0) + ' … Der Balken oben sollte bei lauten Stellen nicht rot werden.');
@@ -708,7 +774,7 @@ function recStop() {
   r.sp.onaudioprocess = null;
   r.src.disconnect(); r.sp.disconnect(); r.mute.disconnect();
   r.stream.getTracks().forEach(t => t.stop());
-  $('brec').textContent = '● Aufnehmen';
+  setRec(false);
   $('brec').classList.remove('on');
   $('bplay').disabled = false;
   $('lvl').style.width = '0';
@@ -745,7 +811,7 @@ async function micScan(quiet) {
   let ins = list.filter(d => d.kind === 'audioinput');
   if (!quiet && ins.length && !ins.some(d => d.label)) {
     try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); }
-    catch (e) { say(inClaude ? 'In dieser Ansicht ist das Mikrofon gesperrt. Öffne das Harp-Studio über hampiegli.github.io/harp-studio.' : 'Ohne Erlaubnis für das Mikrofon kann ich die Namen nicht anzeigen.'); }
+    catch (e) { say(inClaude ? 'In dieser Ansicht ist das Mikrofon gesperrt. Öffne das Musik-Studio über hampiegli.github.io/harp-studio.' : 'Ohne Erlaubnis für das Mikrofon kann ich die Namen nicht anzeigen.'); }
     list = await navigator.mediaDevices.enumerateDevices().catch(() => []);
     ins = list.filter(d => d.kind === 'audioinput');
   }
@@ -811,7 +877,7 @@ $('bexp').onclick = async () => {
     }
     const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
     const base = (lanes[0] ? lanes[0].name : 'Aufnahme').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Aufnahme';
-    const blob = new Blob(out, { type: 'audio/mpeg' }), name = 'Harp-Studio ' + base + ' ' + today() + '.mp3';
+    const blob = new Blob(out, { type: 'audio/mpeg' }), name = 'Musik-Studio ' + base + ' ' + today() + '.mp3';
     if (dl) {
       try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
       catch (err) {
@@ -933,7 +999,7 @@ $('bproj').onclick = async () => {
   $('bproj').disabled = true;
   try {
     const blob = await makeZip(m);
-    await saveBlob(blob, 'Harp-Studio Projekt ' + fileBase() + ' ' + today() + '.zip', m);
+    await saveBlob(blob, 'Musik-Studio Projekt ' + fileBase() + ' ' + today() + '.zip', m);
   } catch (err) { m.textContent = 'Projekt konnte nicht gespeichert werden. Bitte nochmals versuchen.'; }
   $('bproj').disabled = false;
 };
@@ -951,7 +1017,7 @@ async function openZip(f, m) {
     m.textContent = 'Öffne Projekt …';
     await loadLib(JSZIP, 'JSZip');
     const zip = await JSZip.loadAsync(f), pj = zip.file('projekt.json');
-    if (!pj) { m.textContent = 'Das ist keine Harp-Studio-Projektdatei.'; return null; }
+    if (!pj) { m.textContent = 'Das ist keine Musik-Studio-Projektdatei.'; return null; }
     const meta = JSON.parse(await pj.async('string')), out = [];
     for (const [i, o] of (meta.lanes || []).entries()) {
       m.textContent = 'Lade Spur ' + (i + 1) + ' von ' + meta.lanes.length + ' …';
@@ -970,9 +1036,9 @@ async function openZip(f, m) {
     render();
     m.textContent = 'Projekt geöffnet: ' + out.length + ' Spuren.';
     say('Projekt geöffnet. Du kannst weiter bearbeiten und neue Spuren dazu aufnehmen.');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showTab('studio');
     return meta;
-  } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Harp-Studio-Projektdatei (.zip)?'; return null; }
+  } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Musik-Studio-Projektdatei (.zip)?'; return null; }
 }
 
 /* ---------- Bibliothek (IndexedDB, nur auf diesem Gerät) ---------- */
@@ -1003,6 +1069,7 @@ const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + 
 
 function setCur(id, name, folder) {
   curProj = name ? { id, name, folder: folder || '' } : null;
+  $('ptitle').textContent = curProj ? curProj.name + (curProj.folder ? ' · ' + curProj.folder : '') + (id ? '' : ' (nicht gespeichert)') : 'Neues Projekt';
   const c = $('curp'); c.replaceChildren();
   if (!curProj) { c.textContent = 'Aktuell: neues, noch nicht gespeichertes Projekt'; return; }
   c.append('Aktuell: ', el('b', {}, [curProj.name]), curProj.folder ? ' · Ordner «' + curProj.folder + '»' : '', id ? '' : ' (noch nicht in der Bibliothek)');
@@ -1012,7 +1079,7 @@ async function renderLib() {
   const box = $('llist');
   let all;
   try { all = await libAll(); }
-  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Bibliothek ist in dieser Ansicht nicht verfügbar. Öffne das Harp-Studio über hampiegli.github.io/harp-studio oder nutze ZIP-Dateien.'])); return; }
+  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Bibliothek ist in dieser Ansicht nicht verfügbar. Öffne das Musik-Studio über hampiegli.github.io/harp-studio oder nutze ZIP-Dateien.'])); return; }
   const q = $('lsearch').value.trim().toLowerCase();
   const items = all.filter(p => !q || (p.name + ' ' + p.folder).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
   $('dfolders').replaceChildren(...[...new Set(all.map(p => p.folder).filter(Boolean))].sort().map(f => el('option', { value: f })));
@@ -1033,7 +1100,7 @@ async function renderLib() {
         el('div', { className: 'pn' }, [el('b', {}, [p.name]), el('small', {}, [fmtDate(p.updated) + ' · ' + p.tracks + ' Spuren · ' + fmtSize(p.size)])]),
         b('Öffnen', 'go', async () => { const r = await libGet(p.id); if (!r) return; const meta = await openZip(r.blob, $('emsg')); if (meta) setCur(r.id, r.name, r.folder); }),
         b('Umbenennen', '', () => ask('Projekt umbenennen oder verschieben', p.name, p.folder, false, async (name, folder) => { const r = await libGet(p.id); if (!r) return; r.name = name; r.folder = folder; await libPut(r); if (curProj && curProj.id === p.id) setCur(p.id, name, folder); renderLib(); })),
-        b('ZIP', '', async () => { const r = await libGet(p.id); if (r) saveBlob(r.blob, 'Harp-Studio Projekt ' + r.name.replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() + '.zip', $('emsg')); }),
+        b('ZIP', '', async () => { const r = await libGet(p.id); if (r) saveBlob(r.blob, 'Musik-Studio Projekt ' + r.name.replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() + '.zip', $('emsg')); }),
         del
       ]);
     })
@@ -1072,8 +1139,10 @@ $('bsave').onclick = () => {
     $('bsave').disabled = false;
   });
 };
+$('tsave').onclick = () => $('bsave').click();
+$('texp').onclick = () => { showTab('projekte'); $('bexp').click(); };
 $('bnew').onclick = () => {
-  stop(); if (lanes.length) snap();
+  stop(); showTab('studio'); if (lanes.length) snap();
   lanes = []; sel = null; pos = 0; cur = null; setCur(null);
   render(); say('Neues, leeres Projekt. Das vorherige holst du mit «Rückgängig» zurück, falls du es nicht gespeichert hast.');
 };
@@ -1093,14 +1162,14 @@ async function useTrack(r) {
     const first = !lanes.length;
     addLane(r.name, b, Object.assign({ src: { data: r.data, ext: r.ext, trim: 0 } }, first ? { vol: 80 } : {}));
     say('«' + r.name + '» als Spur eingefügt. Jetzt «● Aufnehmen» drücken und mitspielen.');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showTab('studio');
   } catch (e) { say('Dieser Track konnte nicht geladen werden.'); }
 }
 async function renderTracks() {
   const box = $('tlist');
   let all;
   try { all = await trAll(); }
-  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Sammlung ist in dieser Ansicht nicht verfügbar. Öffne das Harp-Studio über hampiegli.github.io/harp-studio.'])); return; }
+  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Sammlung ist in dieser Ansicht nicht verfügbar. Öffne das Musik-Studio über hampiegli.github.io/harp-studio.'])); return; }
   const q = $('tsearch').value.trim().toLowerCase();
   const items = all.filter(t => !q || t.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Backing Tracks. Mit «＋ Tracks hinzufügen» legst du deine MP3s einmal hier ab, auch mehrere auf einmal.'])); return; }
@@ -1140,10 +1209,12 @@ renderTracks();
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); $('bplay').click(); }
+  else if (e.key === 'r' || e.key === 'R') { if (!e.ctrlKey && !e.metaKey) $('brec').click(); }
+  else if (e.key === 'Home') { $('bstop').click(); }
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-23';
+const APP_VERSION = '2026-12-23b';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
