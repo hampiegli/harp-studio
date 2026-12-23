@@ -44,7 +44,7 @@ h1,h2{line-height:1.05;margin:0}
 <header class="top"><div class="wrap">
 <div>
 <h1>Harp-<span>Studio</span></h1>
-<p>Backing Track laden, beliebig viele Spuren dazu aufnehmen, schneiden, mischen und als MP3 speichern.</p>
+<p>Backing Track wählen, Tempo und Tonart anpassen, beliebig viele Spuren dazu aufnehmen, schneiden, mischen und in deiner Projekt-Bibliothek ablegen.</p>
 </div>
 <svg class="harp" viewBox="0 0 340 120" aria-hidden="true">
 <g stroke="#e8b22e" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"><path d="M300 22q14 -10 28 0"/><path d="M296 8q22 -16 40 0"/></g>
@@ -119,6 +119,32 @@ summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex
 .box h2{font-size:20px;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #emsg{grid-column:1/-1;margin:0;font-weight:600}
+.lib{grid-column:1/-1}
+.lib .cur{margin:-4px 0 12px;color:var(--mut);font-size:15px}
+.lib .cur b{color:var(--ink)}
+#lsearch,.srch{width:100%;min-height:44px;margin:14px 0 6px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 12px}
+.fold{margin-top:10px}
+.fold>summary{font-weight:800;font-size:16px;color:var(--ink);min-height:40px}
+.fold>summary span{color:var(--mut);font-weight:400}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--chrome)}
+.pr .pn{flex:1 1 180px}
+.pr .pn b{display:block;font-size:16px}
+.pr .pn small{color:var(--mut);font-size:13px}
+.pr button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:var(--chrome);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.pr button.go{background:var(--gold);color:#1b1d21}
+.pr button.warn{background:var(--red);color:#fff}
+.zipx{margin-top:18px}
+.zipx summary{color:var(--mut);font-size:14px}
+.zipx .row{margin-top:10px}
+dialog{border:0;border-radius:16px;padding:22px;background:var(--card);color:var(--ink);width:min(92vw,440px)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{font-size:20px;margin-bottom:14px}
+dialog label{display:block;font-weight:600;margin-bottom:12px}
+dialog input{display:block;width:100%;min-height:44px;margin-top:4px;border-radius:10px;border:2px solid var(--chrome);background:var(--bg);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
+.tp{grid-column:1/-1;border-top:1px solid #33363c;padding-top:8px;margin-top:4px}
+.tp b{font-size:14px;color:#e8b22e}
+.tp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 22px}
+.tp button{min-height:40px;border:0;border-radius:8px;background:#e8b22e;color:#1b1d21;font:600 14px Archivo,sans-serif;cursor:pointer;padding:0 14px;margin-top:6px}
 #pq{flex-basis:100%;min-height:44px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
 .btn.big{background:var(--gold);color:#1b1d21;min-height:54px;font-size:18px;padding:0 28px}
 </style>
@@ -138,7 +164,7 @@ summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex
 </div>
 
 <div class="lanes" id="lanes"></div>
-<div class="empty" id="empty">Noch keine Spuren. Lade deinen Backing Track mit «＋ Datei laden» oder nimm direkt auf.<br>Möglich: MP3, WAV, M4A, FLAC, OGG, Opus und Videos (MP4, WebM). Bei Videos wird nur der Ton übernommen.</div>
+<div class="empty" id="empty">Noch keine Spuren. Hol einen Backing Track aus <a href="#tlist">«Meine Backing Tracks»</a>, lade ihn mit «＋ Datei laden», öffne ein <a href="#llist">gespeichertes Projekt</a> oder nimm direkt auf.<br>Möglich: MP3, WAV, M4A, FLAC, OGG, Opus und Videos (MP4, WebM). Bei Videos wird nur der Ton übernommen.</div>
 
 <section class="exp">
 <div class="box">
@@ -146,16 +172,49 @@ summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex
 <button id="bexp" class="btn big">MP3 speichern</button>
 <p class="hint">Alle hörbaren Spuren zusammengemischt, zum Anhören und Teilen.</p>
 </div>
-<div class="box">
-<h2>Projekt</h2>
+<div class="box lib">
+<h2>Meine Backing Tracks</h2>
+<p class="cur">Einmal ablegen, jederzeit mit «Verwenden» ins Projekt holen.</p>
+<div class="row">
+<label class="btn" for="ftr">＋ Tracks hinzufügen</label>
+<input type="file" id="ftr" multiple accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov" hidden>
+</div>
+<input type="search" id="tsearch" class="srch" placeholder="Tracks durchsuchen …" aria-label="Backing Tracks durchsuchen">
+<div id="tlist"></div>
+</div>
+<div class="box lib">
+<h2>Meine Projekte</h2>
+<p class="cur" id="curp">Aktuell: neues, noch nicht gespeichertes Projekt</p>
+<div class="row">
+<button id="bsave" class="btn">In Bibliothek speichern</button>
+<button id="bnew" class="btn ghost">＋ Neues Projekt</button>
+</div>
+<input type="search" id="lsearch" placeholder="Projekte durchsuchen …" aria-label="Projekte durchsuchen">
+<div id="llist"></div>
+<details class="zipx">
+<summary>Als Datei sichern oder auf ein anderes Gerät übertragen</summary>
 <div class="row">
 <select id="pq" aria-label="Speicherformat"><option value="klein" selected>Kompakt (ca. 80 % kleiner)</option><option value="voll">Verlustfrei (gross)</option></select>
-<button id="bproj" class="btn">Projekt speichern</button>
-<label class="btn ghost" for="fproj">Projekt öffnen</label>
+<button id="bproj" class="btn">Als ZIP-Datei speichern</button>
+<label class="btn ghost" for="fproj">ZIP-Datei öffnen</label>
 <input type="file" id="fproj" accept=".zip,application/zip" hidden>
 </div>
-<p class="hint">Speichert alle Spuren einzeln mit ihren Einstellungen. So kannst du später weiterarbeiten und neue Spuren dazu aufnehmen, auch auf einem anderen Gerät.</p>
+<p class="hint">Die Bibliothek liegt nur in diesem Browser auf diesem Gerät. Mach ab und zu eine ZIP-Sicherung, und nutze die ZIP-Datei, um ein Projekt auf ein anderes Gerät oder zu einem Freund zu bringen.</p>
+</details>
 </div>
+<dialog id="dlg">
+<form method="dialog" id="dform">
+<h2 id="dtitle">Projekt speichern</h2>
+<label>Name<input id="dname" required maxlength="80" autocomplete="off"></label>
+<label>Ordner<input id="dfolder" list="dfolders" maxlength="60" placeholder="z. B. Blues, Übungen, Mit Freunden" autocomplete="off"></label>
+<datalist id="dfolders"></datalist>
+<div class="row">
+<button class="btn" value="ok" id="dok">Speichern</button>
+<button class="btn ghost" value="new" id="dnew">Als neues Projekt</button>
+<button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button>
+</div>
+</form>
+</dialog>
 <p class="hint" id="emsg"></p>
 </section>
 </main>
@@ -246,6 +305,54 @@ function check(label, val, on) {
   return el('label', { className: 'chk' }, [i, label]);
 }
 const live = (l, k) => play && play.n[l.id] && play.n[l.id][k];
+function tempoBox(l) {
+  const tv = { t: l.tempo || 100, p: l.pitch || 0 };
+  const btn = el('button', { type: 'button' }); btn.textContent = 'Tempo & Tonart anwenden';
+  btn.onclick = async () => {
+    if (tv.t === (l.tempo || 100) && tv.p === (l.pitch || 0)) { say('Keine Änderung: Tempo und Tonart sind schon so eingestellt.'); return; }
+    stop(); btn.disabled = true;
+    try {
+      const base = l.base || l.buf;
+      let out = base;
+      if (tv.t !== 100 || tv.p !== 0) out = await stretch(base, tv.t / 100, tv.p, pc => { say('Berechne Tempo und Tonart … ' + pc + ' %'); });
+      snap();
+      l.buf = out; delete l.src;
+      if (out === base) { delete l.base; } else l.base = base;
+      l.tempo = tv.t; l.pitch = tv.p;
+      render();
+      say('Tempo ' + tv.t + ' %, Tonart ' + (tv.p > 0 ? '+' : '') + tv.p + ' Halbtöne. Mit «Rückgängig» zurück, mit 100 % und 0 zum Original.');
+    } catch (e) { say('Tempo und Tonart konnten nicht berechnet werden.'); btn.disabled = false; }
+  };
+  return el('div', { className: 'tp' }, [
+    el('b', {}, ['Tempo & Tonart (wie im Speed Changer)']),
+    el('div', { className: 'row' }, [
+      slider('Tempo', 50, 150, tv.t, v => v + ' %', v => { tv.t = v; }),
+      slider('Tonart', -12, 12, tv.p, v => v === 0 ? 'Original' : (v > 0 ? '+' : '') + v + ' Halbtöne', v => { tv.p = v; })
+    ]),
+    btn
+  ]);
+}
+let ST = null;
+async function stretch(buf, tempo, semis, prog) {
+  if (!ST) ST = await import('./soundtouch.js');
+  const sr = buf.sampleRate, n = buf.length, pad = Math.round(sr * 0.6);
+  const L = new Float32Array(n + pad), R = new Float32Array(n + pad);
+  L.set(buf.getChannelData(0)); R.set(buf.getChannelData(buf.numberOfChannels > 1 ? 1 : 0));
+  const src = { sampleRate: sr, length: n + pad, duration: (n + pad) / sr, numberOfChannels: 2, getChannelData: c => c ? R : L };
+  const st = new ST.SoundTouch(); st.tempo = tempo; st.pitchSemitones = semis;
+  const f = new ST.SimpleFilter(new ST.WebAudioBufferSource(src), st);
+  const want = Math.round(n / tempo), oL = new Float32Array(want), oR = new Float32Array(want), B = 8192, tmp = new Float32Array(B * 2);
+  let o = 0, fr, k = 0;
+  while (o < want && (fr = f.extract(tmp, B)) > 0) {
+    const c = Math.min(fr, want - o);
+    for (let i = 0; i < c; i++) { oL[o + i] = tmp[2 * i]; oR[o + i] = tmp[2 * i + 1]; }
+    o += c;
+    if (++k % 15 === 0) { prog(Math.round(o / want * 100)); await new Promise(z => setTimeout(z, 0)); }
+  }
+  const nc = buf.numberOfChannels > 1 ? 2 : 1, out = ac().createBuffer(nc, want, sr);
+  out.getChannelData(0).set(oL); if (nc > 1) out.getChannelData(1).set(oR);
+  return out;
+}
 function render() {
   const box = $('lanes');
   box.replaceChildren();
@@ -275,6 +382,7 @@ function render() {
         slider('Verstärker (Chicago-Blues)', 0, 100, l.amp, v => v ? v + ' %' : 'aus', v => { l.amp = v; const a = live(l, 'amp'); if (a) setAmp(a, v); }),
         slider('Echo', 0, 100, l.ech, v => v ? v + ' %' : 'aus', v => { l.ech = v; const q = live(l, 'eg'); if (q) q.gain.value = v / 100; }),
         slider('Echo-Zeit', 80, 800, l.echt, v => v + ' ms', v => { l.echt = v; const q = live(l, 'dl'); if (q) q.delayTime.value = v / 1000; }),
+        tempoBox(l),
         el('label', {}, ['Position (ms, negativ = früher)', el('div', { className: 'posr' }, [nb('−100', -100), nb('−10', -10), pi, nb('+10', 10), nb('+100', 100)])]),
         check('Brummen/Blasgeräusche filtern', l.flt, v => { l.flt = v; if (play) start(); }),
         check('Kompressor', l.cmp, v => { l.cmp = v; if (play) start(); }),
@@ -351,7 +459,7 @@ function edit(kind) {
   }
   if (kind === 'crop') l.off += s / sr * 1000;
   l.buf = out;
-  delete l.src;
+  delete l.src; delete l.base; l.tempo = 100; l.pitch = 0;
   if (kind === 'cut' || kind === 'crop') sel = null;
   render();
   say({ cut: 'Ausgeschnitten.', crop: 'Zugeschnitten.', sil: 'Bereich stumm gemacht.', fin: 'Eingeblendet.', fout: 'Ausgeblendet.', norm: 'Normalisiert.' }[kind] + ' Mit «Rückgängig» zurück.');
@@ -704,12 +812,7 @@ function lag(a, b) {
 const JSZIP = 'jszip.min.js';
 const KEYS = ['name', 'off', 'vol', 'pan', 'rev', 'flt', 'cmp', 'vc', 'eqp', 'eqd', 'bas', 'tre', 'amp', 'ech', 'echt', 'mute', 'solo', 'color', 'open'];
 
-$('bproj').onclick = async () => {
-  const m = $('emsg');
-  if (!lanes.length) { m.textContent = 'Noch keine Spuren zum Speichern.'; return; }
-  if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
-  $('bproj').disabled = true;
-  try {
+async function makeZip(m) {
     stop();
     m.textContent = 'Lade Zip-Werkzeug …';
     await loadLib(JSZIP, 'JSZip');
@@ -725,23 +828,39 @@ $('bproj').onclick = async () => {
       const o = { file, trim: src.trim || 0, len: l.buf.duration }; KEYS.forEach(k => { o[k] = l[k]; });
       meta.lanes.push(o);
     }
+    meta.name = curProj ? curProj.name : '';
+    meta.folder = curProj ? curProj.folder : '';
     zip.file('projekt.json', JSON.stringify(meta, null, 1));
-    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-    const base = (lanes[0].name || 'Projekt').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Projekt';
-    await saveBlob(blob, 'Harp-Studio Projekt ' + base + ' ' + today() + '.zip', m);
+    return await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+}
+const fileBase = () => ((curProj && curProj.name) || (lanes[0] && lanes[0].name) || 'Projekt').replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() || 'Projekt';
+
+$('bproj').onclick = async () => {
+  const m = $('emsg');
+  if (!lanes.length) { m.textContent = 'Noch keine Spuren zum Speichern.'; return; }
+  if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
+  $('bproj').disabled = true;
+  try {
+    const blob = await makeZip(m);
+    await saveBlob(blob, 'Harp-Studio Projekt ' + fileBase() + ' ' + today() + '.zip', m);
   } catch (err) { m.textContent = 'Projekt konnte nicht gespeichert werden. Bitte nochmals versuchen.'; }
   $('bproj').disabled = false;
 };
 
 $('fproj').addEventListener('change', async e => {
-  const f = e.target.files[0], m = $('emsg'); if (!f) return;
+  const f = e.target.files[0]; if (!f) return;
   e.target.value = '';
+  const meta = await openZip(f, $('emsg'));
+  if (meta) setCur(null, meta.name || f.name.replace(/\.zip$/i, ''), meta.folder || '');
+});
+
+async function openZip(f, m) {
   try {
     stop();
     m.textContent = 'Öffne Projekt …';
     await loadLib(JSZIP, 'JSZip');
     const zip = await JSZip.loadAsync(f), pj = zip.file('projekt.json');
-    if (!pj) { m.textContent = 'Das ist keine Harp-Studio-Projektdatei.'; return; }
+    if (!pj) { m.textContent = 'Das ist keine Harp-Studio-Projektdatei.'; return null; }
     const meta = JSON.parse(await pj.async('string')), out = [];
     for (const [i, o] of (meta.lanes || []).entries()) {
       m.textContent = 'Lade Spur ' + (i + 1) + ' von ' + meta.lanes.length + ' …';
@@ -754,14 +873,178 @@ $('fproj').addEventListener('change', async e => {
       if (!/^#[0-9a-f]{3,8}$/i.test(l.color)) l.color = COL[(seq - 1) % COL.length];
       out.push(l);
     }
-    if (!out.length) { m.textContent = 'Im Projekt wurden keine Spuren gefunden.'; return; }
+    if (!out.length) { m.textContent = 'Im Projekt wurden keine Spuren gefunden.'; return null; }
     snap();
     lanes = out; sel = null; pos = 0; cur = out[out.length - 1].id;
     render();
     m.textContent = 'Projekt geöffnet: ' + out.length + ' Spuren.';
     say('Projekt geöffnet. Du kannst weiter bearbeiten und neue Spuren dazu aufnehmen.');
-  } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Harp-Studio-Projektdatei (.zip)?'; }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return meta;
+  } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Harp-Studio-Projektdatei (.zip)?'; return null; }
+}
+
+/* ---------- Bibliothek (IndexedDB, nur auf diesem Gerät) ---------- */
+let curProj = null, dbp = null, delArm = null;
+const DB = () => dbp || (dbp = new Promise((ok, no) => {
+  const r = indexedDB.open('harp-studio', 2);
+  r.onupgradeneeded = () => {
+    const d = r.result;
+    if (!d.objectStoreNames.contains('projects')) d.createObjectStore('projects', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', { keyPath: 'id' });
+  };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+}));
+async function dbDo(mode, fn, store) {
+  const db = await DB(), sn = store || 'projects';
+  return new Promise((ok, no) => {
+    const t = db.transaction(sn, mode), r = fn(t.objectStore(sn));
+    let res; if (r) r.onsuccess = () => { res = r.result; };
+    t.oncomplete = () => ok(res); t.onerror = () => no(t.error); t.onabort = () => no(t.error);
+  });
+}
+const libAll = () => dbDo('readonly', s => s.getAll());
+const libGet = id => dbDo('readonly', s => s.get(id));
+const libPut = rec => dbDo('readwrite', s => s.put(rec));
+const libDel = id => dbDo('readwrite', s => s.delete(id));
+const fmtDate = t => { const d = new Date(t); return d.toLocaleDateString('de-CH') + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); };
+const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+function setCur(id, name, folder) {
+  curProj = name ? { id, name, folder: folder || '' } : null;
+  const c = $('curp'); c.replaceChildren();
+  if (!curProj) { c.textContent = 'Aktuell: neues, noch nicht gespeichertes Projekt'; return; }
+  c.append('Aktuell: ', el('b', {}, [curProj.name]), curProj.folder ? ' · Ordner «' + curProj.folder + '»' : '', id ? '' : ' (noch nicht in der Bibliothek)');
+}
+
+async function renderLib() {
+  const box = $('llist');
+  let all;
+  try { all = await libAll(); }
+  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Bibliothek ist in dieser Ansicht nicht verfügbar. Öffne das Harp-Studio über hampiegli.github.io/harp-studio oder nutze ZIP-Dateien.'])); return; }
+  const q = $('lsearch').value.trim().toLowerCase();
+  const items = all.filter(p => !q || (p.name + ' ' + p.folder).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
+  $('dfolders').replaceChildren(...[...new Set(all.map(p => p.folder).filter(Boolean))].sort().map(f => el('option', { value: f })));
+  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Projekte gespeichert. Mit «In Bibliothek speichern» legst du das erste an, mit Namen und Ordner.'])); return; }
+  if (!items.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Keine Treffer.'])); return; }
+  const groups = new Map();
+  for (const p of items) { const f = p.folder || 'Ohne Ordner'; if (!groups.has(f)) groups.set(f, []); groups.get(f).push(p); }
+  const keys = [...groups.keys()].sort((a, b) => a === 'Ohne Ordner' ? 1 : b === 'Ohne Ordner' ? -1 : a.localeCompare(b, 'de'));
+  box.replaceChildren(...keys.map(f => el('details', { className: 'fold', open: true }, [
+    el('summary', {}, [f + ' ', el('span', {}, ['(' + groups.get(f).length + ')'])]),
+    ...groups.get(f).map(p => {
+      const b = (t, cls, fn) => { const x = el('button', { type: 'button', className: cls || '' }); x.textContent = t; x.onclick = fn; return x; };
+      const del = b(delArm === p.id ? 'Wirklich löschen?' : 'Löschen', delArm === p.id ? 'warn' : '', async () => {
+        if (delArm !== p.id) { delArm = p.id; renderLib(); return; }
+        delArm = null; await libDel(p.id); if (curProj && curProj.id === p.id) setCur(null, curProj.name, curProj.folder); renderLib(); say('Projekt «' + p.name + '» gelöscht.');
+      });
+      return el('div', { className: 'pr' }, [
+        el('div', { className: 'pn' }, [el('b', {}, [p.name]), el('small', {}, [fmtDate(p.updated) + ' · ' + p.tracks + ' Spuren · ' + fmtSize(p.size)])]),
+        b('Öffnen', 'go', async () => { const r = await libGet(p.id); if (!r) return; const meta = await openZip(r.blob, $('emsg')); if (meta) setCur(r.id, r.name, r.folder); }),
+        b('Umbenennen', '', () => ask('Projekt umbenennen oder verschieben', p.name, p.folder, false, async (name, folder) => { const r = await libGet(p.id); if (!r) return; r.name = name; r.folder = folder; await libPut(r); if (curProj && curProj.id === p.id) setCur(p.id, name, folder); renderLib(); })),
+        b('ZIP', '', async () => { const r = await libGet(p.id); if (r) saveBlob(r.blob, 'Harp-Studio Projekt ' + r.name.replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() + '.zip', $('emsg')); }),
+        del
+      ]);
+    })
+  ])));
+}
+
+let dlgCb = null;
+function ask(title, name, folder, canNew, cb, noFolder) {
+  $('dtitle').textContent = title; $('dname').value = name || ''; $('dfolder').value = folder || '';
+  $('dfolder').parentNode.style.display = noFolder ? 'none' : '';
+  $('dnew').hidden = !canNew; $('dok').textContent = canNew ? 'Speichern' : 'Übernehmen';
+  dlgCb = cb; $('dlg').showModal(); $('dname').focus();
+}
+$('dlg').addEventListener('close', () => {
+  const v = $('dlg').returnValue, cb = dlgCb; dlgCb = null;
+  const name = $('dname').value.trim(), folder = $('dfolder').value.trim();
+  if (cb && (v === 'ok' || v === 'new') && name) cb(name, folder, v === 'new');
 });
+
+$('bsave').onclick = () => {
+  if (!lanes.length) { $('emsg').textContent = 'Noch keine Spuren zum Speichern.'; return; }
+  ask(curProj && curProj.id ? 'Projekt speichern' : 'Neues Projekt speichern', curProj ? curProj.name : (lanes[0].name || ''), curProj ? curProj.folder : '', !!(curProj && curProj.id), async (name, folder, asNew) => {
+    const m = $('emsg');
+    $('bsave').disabled = true;
+    try {
+      const id = curProj && curProj.id && !asNew ? curProj.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      curProj = { id, name, folder };
+      const blob = await makeZip(m);
+      m.textContent = 'Speichere in Bibliothek …';
+      await libPut({ id, name, folder, updated: Date.now(), tracks: lanes.length, size: blob.size, blob });
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      setCur(id, name, folder);
+      m.textContent = 'Gespeichert: «' + name + '»' + (folder ? ' im Ordner «' + folder + '»' : '') + '.';
+      renderLib();
+    } catch (err) { m.textContent = 'Speichern in der Bibliothek hat nicht geklappt. Nutze «Als ZIP-Datei speichern».'; }
+    $('bsave').disabled = false;
+  });
+};
+$('bnew').onclick = () => {
+  stop(); if (lanes.length) snap();
+  lanes = []; sel = null; pos = 0; cur = null; setCur(null);
+  render(); say('Neues, leeres Projekt. Das vorherige holst du mit «Rückgängig» zurück, falls du es nicht gespeichert hast.');
+};
+$('lsearch').addEventListener('input', renderLib);
+renderLib();
+
+/* ---------- Sammlung «Meine Backing Tracks» ---------- */
+let tDelArm = null;
+const trAll = () => dbDo('readonly', s => s.getAll(), 'tracks');
+const trGet = id => dbDo('readonly', s => s.get(id), 'tracks');
+const trPut = rec => dbDo('readwrite', s => s.put(rec), 'tracks');
+const trDel = id => dbDo('readwrite', s => s.delete(id), 'tracks');
+async function useTrack(r) {
+  try {
+    stop();
+    const b = await ac().decodeAudioData(r.data.slice(0));
+    const first = !lanes.length;
+    addLane(r.name, b, Object.assign({ src: { data: r.data, ext: r.ext, trim: 0 } }, first ? { vol: 80 } : {}));
+    say('«' + r.name + '» als Spur eingefügt. Jetzt «● Aufnehmen» drücken und mitspielen.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { say('Dieser Track konnte nicht geladen werden.'); }
+}
+async function renderTracks() {
+  const box = $('tlist');
+  let all;
+  try { all = await trAll(); }
+  catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Sammlung ist in dieser Ansicht nicht verfügbar. Öffne das Harp-Studio über hampiegli.github.io/harp-studio.'])); return; }
+  const q = $('tsearch').value.trim().toLowerCase();
+  const items = all.filter(t => !q || t.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Backing Tracks. Mit «＋ Tracks hinzufügen» legst du deine MP3s einmal hier ab, auch mehrere auf einmal.'])); return; }
+  if (!items.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Keine Treffer.'])); return; }
+  box.replaceChildren(...items.map(t => {
+    const b = (x, cls, fn) => { const k = el('button', { type: 'button', className: cls || '' }); k.textContent = x; k.onclick = fn; return k; };
+    return el('div', { className: 'pr' }, [
+      el('div', { className: 'pn' }, [el('b', {}, [t.name]), el('small', {}, [fmt(t.dur).replace(/\.\d$/, '') + ' · ' + fmtSize(t.size)])]),
+      b('Verwenden', 'go', async () => { const r = await trGet(t.id); if (r) useTrack(r); }),
+      b('Umbenennen', '', () => ask('Track umbenennen', t.name, '', false, async name => { const r = await trGet(t.id); if (!r) return; r.name = name; await trPut(r); renderTracks(); }, true)),
+      b(tDelArm === t.id ? 'Wirklich löschen?' : 'Löschen', tDelArm === t.id ? 'warn' : '', async () => {
+        if (tDelArm !== t.id) { tDelArm = t.id; renderTracks(); return; }
+        tDelArm = null; await trDel(t.id); renderTracks(); say('Track «' + t.name + '» aus der Sammlung gelöscht. Projekte, die ihn verwenden, bleiben unverändert.');
+      })
+    ]);
+  }));
+}
+$('ftr').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  let ok = 0;
+  for (const f of fs) {
+    try {
+      say('Füge «' + f.name + '» hinzu …');
+      const data = await f.arrayBuffer();
+      const b = await ac().decodeAudioData(data.slice(0));
+      const ext = ((f.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'bin').toLowerCase();
+      await trPut({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^.]+$/, ''), ext, data, size: data.byteLength, dur: b.duration, added: Date.now() });
+      ok++;
+    } catch (err) { say('«' + f.name + '» konnte nicht gelesen oder gespeichert werden.'); }
+  }
+  if (ok) { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) {} say(ok + (ok === 1 ? ' Track' : ' Tracks') + ' zur Sammlung hinzugefügt. Mit «Verwenden» ins Projekt holen.'); }
+  renderTracks();
+});
+$('tsearch').addEventListener('input', renderTracks);
+renderTracks();
 
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea')) return;
