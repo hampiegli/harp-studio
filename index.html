@@ -106,7 +106,8 @@ svg{display:block}
 #brec.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(229,72,77,.18)}}
 .dr{justify-self:end;display:flex;gap:8px;align-items:center}
-.addf{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s3);cursor:pointer}
+.addf{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer}
+.addf span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--ink)}
 .addf svg{width:20px;height:20px}
 @media(min-width:900px){.dock{left:220px;bottom:0;border-radius:0}}
 </style>
@@ -120,7 +121,7 @@ svg{display:block}
 <button class="rb" id="brec" aria-label="Aufnehmen" title="Aufnehmen (R)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg></button>
 </div>
 <div class="dr">
-<label class="addf" for="fadd" title="Audiodatei als Spur laden" aria-label="Audiodatei als Spur laden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>
+<label class="addf" for="fadd" title="Audiodatei vom Gerät als neue Spur laden" aria-label="Audiodatei vom Gerät als neue Spur laden"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg></span>Datei</label>
 <input type="file" id="fadd" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus,.webm,.mp4,.mov,.aif,.aiff" hidden>
 </div>
 </div>
@@ -1242,7 +1243,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-23c';
+const APP_VERSION = '2026-12-23d';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
