@@ -142,6 +142,15 @@ summary{cursor:pointer;color:#d8d2c4;font-size:14px;min-height:32px;display:flex
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #emsg{grid-column:1/-1;margin:0;font-weight:600}
 .lib{grid-column:1/-1}
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--gold);color:#1b1d21;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.upd[hidden]{display:none}
+.upd>div{flex:1 1 220px}
+.upd b{display:block;font-size:16px}
+.upd small{display:block;font-size:13px;margin-top:2px}
+.upd .btn{background:#1b1d21;color:#fff}
+.upd .btn.ghost{background:rgba(0,0,0,.12);color:#1b1d21}
+.ver{color:var(--mut);font-size:13px;padding:0 0 40px}
+.ver button{min-height:40px;border:0;border-radius:10px;background:var(--chrome);color:var(--ink);font:600 13px Archivo,sans-serif;padding:0 12px;cursor:pointer}
 .lib .cur{margin:-4px 0 12px;color:var(--mut);font-size:15px}
 .lib .cur b{color:var(--ink)}
 #lsearch,.srch{width:100%;min-height:44px;margin:14px 0 6px;border-radius:12px;border:2px solid var(--chrome);background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 12px}
@@ -171,6 +180,7 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:4px;border-radi
 .btn.big{background:var(--gold);color:#1b1d21;min-height:54px;font-size:18px;padding:0 28px}
 </style>
 <main class="wrap">
+<div class="upd" id="upd" hidden><div><b id="updtxt">Neue Version verfügbar.</b><small id="updwarn">Nicht gespeicherte Spuren gehen beim Aktualisieren verloren. Vorher in der Bibliothek speichern.</small></div><button type="button" class="btn" id="bupnow">Jetzt aktualisieren</button><button type="button" class="btn ghost" id="bupl">Später</button></div>
 <p class="msg" id="msg">Kopfhörer ins Mikrofon stecken. Bei jeder Aufnahme hörst du alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
 
 <div class="tools" role="toolbar" aria-label="Bearbeiten">
@@ -239,6 +249,7 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:4px;border-radi
 </dialog>
 <p class="hint" id="emsg"></p>
 </section>
+<footer class="ver">Harp-Studio, Version <span id="ver"></span> · <button type="button" id="bupd">Nach Updates suchen</button> <span id="vmsg"></span></footer>
 </main>
 
 <script>
@@ -1132,7 +1143,31 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-if ('serviceWorker' in navigator && !inClaude && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+const APP_VERSION = '2026-12-23';
+$('ver').textContent = APP_VERSION;
+async function upBanner(w) {
+  let notes = '';
+  try { const j = await (await fetch('version.json', { cache: 'no-store' })).json(); notes = j.notes || ''; } catch (e) {}
+  $('updtxt').textContent = 'Neue Version verfügbar' + (notes ? ': ' + notes : '.');
+  $('updwarn').hidden = !lanes.length;
+  $('upd').hidden = false;
+  $('bupnow').onclick = () => { if (rec) { say('Bitte zuerst die Aufnahme beenden.'); return; } $('bupnow').disabled = true; w.postMessage('SKIP_WAITING'); };
+  $('bupl').onclick = () => { $('upd').hidden = true; };
+}
+if ('serviceWorker' in navigator && !inClaude && location.protocol === 'https:') {
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading || !$('bupnow').disabled) return; reloading = true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const check = () => { if (reg.waiting && navigator.serviceWorker.controller) upBanner(reg.waiting); };
+    check();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') check(); }); });
+    $('bupd').onclick = async () => {
+      $('vmsg').textContent = 'Suche …';
+      try { await reg.update(); } catch (e) {}
+      setTimeout(() => { $('vmsg').textContent = reg.waiting ? 'Neue Version gefunden, siehe Hinweis oben.' : reg.installing ? 'Neue Version wird geladen …' : 'Du hast die neueste Version.'; check(); }, 2000);
+    };
+  }).catch(() => {});
+} else $('bupd').onclick = () => { $('vmsg').textContent = 'Updates gibt es in der App über hampiegli.github.io/harp-studio.'; };
 const ro = new ResizeObserver(draw);
 ro.observe($('lanes'));
 draw();
