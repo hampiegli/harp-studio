@@ -12,9 +12,13 @@
 <meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Musik-Studio">
+<script>try{var k=localStorage.getItem("ms-skin");if(k)document.documentElement.dataset.skin=k}catch(e){}</script>
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#111214;--s1:#18191d;--s2:#202227;--s3:#2a2d33;--line:#2c2f35;--ink:#eeeceb;--mut:#9b9a96;--gold:#e8b22e;--gold2:#f3c64d;--red:#e5484d;--deep:#0c0d0f;--nav:64px;--dock:92px;--safe:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#111214;--s1:#18191d;--s2:#202227;--s3:#2a2d33;--line:#2c2f35;--ink:#eeeceb;--mut:#9b9a96;--gold:#e8b22e;--gold2:#f3c64d;--red:#e5484d;--deep:#0c0d0f;--on:#16130a;--navbg:#0c0d0f;--topbg:rgba(17,18,20,.92);--nav:64px;--dock:92px;--safe:env(safe-area-inset-bottom,0px)}
+:root[data-skin=ozean]{--bg:#0d1418;--s1:#131d22;--s2:#1a262c;--s3:#233239;--line:#24343b;--ink:#e8f1f2;--mut:#8fa5ab;--gold:#2ec4b6;--gold2:#4fd6ca;--deep:#091013;--on:#062421;--navbg:#091013;--topbg:rgba(13,20,24,.92)}
+:root[data-skin=abend]{--bg:#121019;--s1:#1a1724;--s2:#221e2e;--s3:#2c2739;--line:#2e2940;--ink:#efeaf7;--mut:#a29bb5;--gold:#b69cff;--gold2:#cbb8ff;--deep:#0c0a12;--on:#1a1030;--navbg:#0c0a12;--topbg:rgba(18,16,25,.92)}
+:root[data-skin=hell]{color-scheme:light;--bg:#f4f3f0;--s1:#ffffff;--s2:#f1efeb;--s3:#e5e2dc;--line:#e0ddd6;--ink:#1c1b19;--mut:#6b6862;--gold:#e0560f;--gold2:#f06a24;--deep:#1d1f24;--on:#ffffff;--navbg:#ffffff;--topbg:rgba(244,243,240,.92)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -23,7 +27,7 @@ button,input,select{font:inherit;color:inherit}
 svg{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;background:var(--s3);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,transform .08s;white-space:nowrap}
 .btn:hover{background:#34373e}.btn:active{transform:scale(.97)}
-.btn.pri{background:var(--gold);color:#16130a}.btn.pri:hover{background:var(--gold2)}
+.btn.pri{background:var(--gold);color:var(--on)}.btn.pri:hover{background:var(--gold2)}
 .btn.ghost{background:transparent;border-color:var(--line)}
 .btn svg{width:18px;height:18px}
 .btn:disabled{opacity:.35;cursor:default;transform:none}
@@ -37,7 +41,7 @@ svg{display:block}
 
 <style>
 .app{min-height:100dvh;padding-bottom:calc(var(--nav) + var(--dock) + var(--safe) + 16px)}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(17,18,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--topbg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{width:34px;height:34px;flex:none;border-radius:9px}
 .ttl{flex:1}
 .ttl b{display:block;font-size:17px;font-weight:800}
@@ -55,7 +59,7 @@ svg{display:block}
 </header>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav) + var(--safe));padding-bottom:var(--safe);display:grid;grid-template-columns:repeat(4,1fr);background:var(--deep);border-top:1px solid var(--line)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav) + var(--safe));padding-bottom:var(--safe);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navbg);border-top:1px solid var(--line)}
 .nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;cursor:pointer}
 .nav svg{width:22px;height:22px}
 .nav button[aria-current=page]{color:var(--gold)}
@@ -94,7 +98,7 @@ svg{display:block}
 .rb:active{transform:scale(.93)}
 .rb.sm{width:44px;height:44px;background:var(--s3);color:var(--ink)}
 .rb.sm svg{width:20px;height:20px}
-#bplay{width:60px;height:60px;background:var(--gold);color:#16130a}
+#bplay{width:60px;height:60px;background:var(--gold);color:var(--on)}
 #bplay svg{width:26px;height:26px}
 #bplay:disabled{opacity:.4}
 #brec{width:60px;height:60px;background:var(--s3);color:var(--red);border:3px solid var(--red)}
@@ -122,19 +126,19 @@ svg{display:block}
 </div>
 
 <style>
-.upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--gold);color:#16130a;border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--gold);color:var(--on);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .upd[hidden]{display:none}
 .upd>div{flex:1 1 220px}
 .upd b{display:block}
 .upd small{display:block;font-size:13px;margin-top:2px}
 .upd .btn{background:#16130a;color:#fff}
-.upd .btn.ghost{background:rgba(0,0,0,.1);color:#16130a;border-color:transparent}
-.msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#d6d3cc}
+.upd .btn.ghost{background:rgba(0,0,0,.1);color:inherit;border-color:transparent}
+.msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink)}
 .msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:7px}
 .tools{display:flex;gap:8px;align-items:center;margin:0 -16px 14px;padding:0 16px}
 .tools .btn{flex:none;min-height:38px;padding:0 12px;font-size:14px;border-radius:19px;background:var(--s2);border-color:var(--line)}
 .tools .sep{flex:none;width:1px;height:24px;background:var(--line)}
-.tools #eMove[aria-pressed=true]{background:var(--gold);color:#16130a;border-color:var(--gold)}
+.tools #eMove[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
 body.moving .lane canvas{cursor:grab;touch-action:none}
 .lanes{display:grid;gap:10px}
 .lane{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;position:relative;overflow:hidden}
@@ -145,7 +149,7 @@ body.moving .lane canvas{cursor:grab;touch-action:none}
 .lh input:hover,.lh input:focus{background:var(--s2)}
 .lh button{min-height:34px;min-width:36px;border-radius:8px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:13px;cursor:pointer;padding:0 8px}
 .lh button.m{background:#5b2b2d;border-color:#7a3a3d;color:#ffd5d6}
-.lh button.s{background:var(--gold);border-color:var(--gold);color:#16130a}
+.lh button.s{background:var(--gold);border-color:var(--gold);color:var(--on)}
 .lane canvas{width:100%;height:76px;border-radius:8px;background:var(--deep);cursor:crosshair;display:block;touch-action:pan-y}
 .lane.off canvas{opacity:.3}
 details{margin-top:6px}
@@ -166,7 +170,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .tp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
 .tp b{font-size:13px;color:var(--gold)}
 .tp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px 24px}
-.tp button{min-height:38px;border:0;border-radius:10px;background:var(--gold);color:#16130a;font-weight:700;font-size:14px;cursor:pointer;padding:0 14px;margin-top:6px}
+.tp button{min-height:38px;border:0;border-radius:10px;background:var(--gold);color:var(--on);font-weight:700;font-size:14px;cursor:pointer;padding:0 14px;margin-top:6px}
 .empty{border:1.5px dashed var(--s3);border-radius:16px;padding:32px 20px;text-align:center;color:var(--mut)}
 .empty h2{color:var(--ink);font-size:20px;margin-bottom:6px}
 .empty .row{justify-content:center;margin:16px 0 10px}
@@ -211,7 +215,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .pr .pn b{display:block;font-size:15px}
 .pr .pn small{color:var(--mut);font-size:13px}
 .pr button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer}
-.pr button.go{background:var(--gold);color:#16130a;border-color:var(--gold)}
+.pr button.go{background:var(--gold);color:var(--on);border-color:var(--gold)}
 .pr button.warn{background:var(--red);border-color:var(--red);color:#fff}
 .lib .cur{margin:0 0 12px;color:var(--mut);font-size:14px}
 .lib .cur b{color:var(--ink)}
@@ -227,6 +231,11 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 .set select,.set input[type=number]{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 12px}
 .mchk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
 .mchk input{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.skins button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer}
+.skins button[aria-checked=true]{border-color:var(--gold)}
+.skins i{display:grid;place-items:center;width:56px;height:56px;border-radius:14px}
+.skins b{width:22px;height:22px;border-radius:50%}
 .kbd{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;color:var(--mut)}
 .kbd kbd{font:600 12px Archivo,sans-serif;color:var(--ink);background:var(--s3);border-radius:6px;padding:3px 8px;justify-self:start}
 </style>
@@ -267,6 +276,16 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 
 <section class="view set" id="v-einstellungen" data-view="einstellungen">
 <div class="vh"><div><h1>Einstellungen</h1><p>Mikrofon, Verzögerung und App-Version.</p></div></div>
+<div class="card">
+<h2>Farbschema</h2>
+<p>Wird auf diesem Gerät gespeichert.</p>
+<div class="skins" role="radiogroup" aria-label="Farbschema">
+<button type="button" data-skin="" role="radio"><i style="background:#111214"><b style="background:#e8b22e"></b></i>Blues-Gold</button>
+<button type="button" data-skin="ozean" role="radio"><i style="background:#0d1418"><b style="background:#2ec4b6"></b></i>Ozean</button>
+<button type="button" data-skin="abend" role="radio"><i style="background:#121019"><b style="background:#b69cff"></b></i>Abendrot</button>
+<button type="button" data-skin="hell" role="radio"><i style="background:#f4f3f0;border:1px solid #ddd"><b style="background:#e0560f"></b></i>Hell</button>
+</div>
+</div>
 <div class="card">
 <h2>Mikrofon</h2>
 <p>Aktuell: <b id="micname">Standard</b>. Neues Mikrofon einstecken, «Mikrofone suchen» tippen und auswählen. Funktioniert mit jedem USB-, Kabel- oder Bluetooth-Mikrofon.</p>
@@ -327,6 +346,15 @@ function showTab(t) {
   if (t === 'studio') requestAnimationFrame(() => draw());
 }
 document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function setSkin(k) {
+  if (k) document.documentElement.dataset.skin = k; else delete document.documentElement.dataset.skin;
+  try { localStorage.setItem('ms-skin', k); } catch (e) {}
+  document.querySelectorAll('.skins button').forEach(b => b.setAttribute('aria-checked', b.dataset.skin === k));
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#111214';
+  if (typeof draw === 'function') try { draw(); } catch (e) {}
+}
+document.querySelectorAll('.skins button').forEach(b => b.onclick = () => setSkin(b.dataset.skin));
+setSkin(document.documentElement.dataset.skin || '');
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
 function ac() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1214,7 +1242,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-23b';
+const APP_VERSION = '2026-12-23c';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
