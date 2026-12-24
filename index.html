@@ -15,10 +15,10 @@
 <script>try{var k=localStorage.getItem("ms-skin");if(k)document.documentElement.dataset.skin=k}catch(e){}</script>
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#111214;--s1:#18191d;--s2:#202227;--s3:#2a2d33;--line:#2c2f35;--ink:#eeeceb;--mut:#9b9a96;--gold:#e8b22e;--gold2:#f3c64d;--red:#e5484d;--deep:#0c0d0f;--on:#16130a;--navbg:#0c0d0f;--topbg:rgba(17,18,20,.92);--nav:64px;--dock:92px;--safe:env(safe-area-inset-bottom,0px)}
-:root[data-skin=ozean]{--bg:#0d1418;--s1:#131d22;--s2:#1a262c;--s3:#233239;--line:#24343b;--ink:#e8f1f2;--mut:#8fa5ab;--gold:#2ec4b6;--gold2:#4fd6ca;--deep:#091013;--on:#062421;--navbg:#091013;--topbg:rgba(13,20,24,.92)}
-:root[data-skin=abend]{--bg:#121019;--s1:#1a1724;--s2:#221e2e;--s3:#2c2739;--line:#2e2940;--ink:#efeaf7;--mut:#a29bb5;--gold:#b69cff;--gold2:#cbb8ff;--deep:#0c0a12;--on:#1a1030;--navbg:#0c0a12;--topbg:rgba(18,16,25,.92)}
-:root[data-skin=hell]{color-scheme:light;--bg:#f4f3f0;--s1:#ffffff;--s2:#f1efeb;--s3:#e5e2dc;--line:#e0ddd6;--ink:#1c1b19;--mut:#6b6862;--gold:#e0560f;--gold2:#f06a24;--deep:#1d1f24;--on:#ffffff;--navbg:#ffffff;--topbg:rgba(244,243,240,.92)}
+:root{color-scheme:dark;--bg:#0c0d0f;--s1:#1b1d21;--s2:#25282d;--s3:#33363c;--line:#3a3d44;--ink:#f2f0ec;--mut:#b3b0aa;--gold:#e8b22e;--gold2:#f3c64d;--red:#e5484d;--deep:#08090a;--on:#16130a;--navbg:#1b1d21;--topbg:#1b1d21;--nav:64px;--dock:92px;--safe:env(safe-area-inset-bottom,0px)}
+:root[data-skin=ozean]{--bg:#081014;--s1:#152229;--s2:#1d2d35;--s3:#2a3f49;--line:#34505a;--ink:#eef6f7;--mut:#a9c0c5;--gold:#2ec4b6;--gold2:#4fd6ca;--deep:#060c0f;--on:#062421;--navbg:#152229;--topbg:#152229}
+:root[data-skin=abend]{--bg:#0d0b12;--s1:#1d1928;--s2:#272134;--s3:#352d46;--line:#423a57;--ink:#f4f0fa;--mut:#bbb3cf;--gold:#b69cff;--gold2:#cbb8ff;--deep:#08070c;--on:#1a1030;--navbg:#1d1928;--topbg:#1d1928}
+:root[data-skin=hell]{color-scheme:light;--bg:#e9e7e2;--s1:#ffffff;--s2:#f3f1ed;--s3:#e2ded6;--line:#cfcac0;--ink:#161514;--mut:#55524c;--gold:#e0560f;--gold2:#f06a24;--deep:#1d1f24;--on:#ffffff;--navbg:#ffffff;--topbg:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -62,7 +62,10 @@ svg{display:block}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--nav) + var(--safe));padding-bottom:var(--safe);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navbg);border-top:1px solid var(--line)}
 .nav button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;cursor:pointer}
 .nav svg{width:22px;height:22px}
+.nav button{position:relative}
 .nav button[aria-current=page]{color:var(--gold)}
+.nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+.nav button[aria-current=page] svg{transform:scale(1.08)}
 .view{display:none;padding:16px;max-width:1100px;margin:0 auto}
 .view.on{display:block}
 .vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
@@ -73,6 +76,7 @@ svg{display:block}
  .nav{top:0;right:auto;width:220px;height:auto;padding:76px 12px 12px;grid-template-columns:1fr;grid-auto-rows:min-content;gap:4px;border-top:0;border-right:1px solid var(--line)}
  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:10px;font-size:15px}
  .nav button[aria-current=page]{background:var(--s2)}
+ .nav button[aria-current=page]::before{top:10px;bottom:10px;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
  .top{position:fixed;left:0;right:0;z-index:40}
  .app>main{padding-top:58px}
  .view{padding:24px 32px}
@@ -86,7 +90,7 @@ svg{display:block}
 </nav>
 
 <style>
-.dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;height:var(--dock);background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe));z-index:25;height:var(--dock);background:var(--s2);box-shadow:0 -8px 24px rgba(0,0,0,.25);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
 .dock .meter{position:absolute;left:0;right:0;top:0;height:3px;background:transparent}
 .meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .05s}
 .meter i.hot{background:var(--red)}
@@ -136,22 +140,36 @@ svg{display:block}
 .upd .btn.ghost{background:rgba(0,0,0,.1);color:inherit;border-color:transparent}
 .msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink)}
 .msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:7px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.shead[hidden]{display:none}
+.shead h2{font-size:20px;font-weight:800}
+.shead h2 span{color:var(--mut);font-weight:600;font-size:16px}
+.shead .btn{min-height:40px;padding:0 14px;font-size:14px;background:var(--s1);border-color:var(--line)}
+.shead #eMove[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.selbar{margin-bottom:12px}
+.selhint{margin:0;padding:10px 14px;border-radius:12px;background:var(--s1);border:1px dashed var(--line);color:var(--mut);font-size:13.5px}
+.selhint[hidden]{display:none}
+.selhint b{color:var(--ink)}
+.seltools{background:var(--s1);border:1.5px solid var(--gold);border-radius:14px;padding:10px 0 10px 14px;display:flex;align-items:center;gap:10px}
+.seltools[hidden]{display:none}
+.sellbl{flex:none;font-size:13px;color:var(--gold);white-space:nowrap}
+.seltools .tools{margin:0;padding:0 14px 0 0;flex:1}
 .tools{display:flex;gap:8px;align-items:center;margin:0 -16px 14px;padding:0 16px}
 .tools .btn{flex:none;min-height:38px;padding:0 12px;font-size:14px;border-radius:19px;background:var(--s2);border-color:var(--line)}
 .tools .sep{flex:none;width:1px;height:24px;background:var(--line)}
 .tools #eMove[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
 body.moving .lane canvas{cursor:grab;touch-action:none}
 .lanes{display:grid;gap:10px}
-.lane{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;position:relative;overflow:hidden}
+.lane{background:var(--s1);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.2);border-radius:14px;padding:10px 12px 8px;position:relative;overflow:hidden}
 .lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-.lane.cur{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.lane.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .lh{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .lh input{flex:1;min-height:36px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:16px;padding:0 6px}
 .lh input:hover,.lh input:focus{background:var(--s2)}
 .lh button{min-height:34px;min-width:36px;border-radius:8px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:13px;cursor:pointer;padding:0 8px}
 .lh button.m{background:#5b2b2d;border-color:#7a3a3d;color:#ffd5d6}
 .lh button.s{background:var(--gold);border-color:var(--gold);color:var(--on)}
-.lane canvas{width:100%;height:76px;border-radius:8px;background:var(--deep);cursor:crosshair;display:block;touch-action:pan-y}
+.lane canvas{width:100%;height:76px;border-radius:8px;background:var(--deep);border:1px solid var(--line);cursor:crosshair;display:block;touch-action:pan-y}
 .lane.off canvas{opacity:.3}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
@@ -182,17 +200,24 @@ details[open]>summary::before{transform:rotate(45deg)}
 <section class="view on" id="v-studio" data-view="studio">
 <div class="upd" id="upd" hidden><div><b id="updtxt">Neue Version verfügbar.</b><small id="updwarn">Nicht gespeicherte Spuren gehen beim Aktualisieren verloren. Vorher speichern.</small></div><button type="button" class="btn" id="bupnow">Jetzt aktualisieren</button><button type="button" class="btn ghost" id="bupl">Später</button></div>
 <p class="msg" id="msg">Kopfhörer anschliessen, Backing Track wählen und auf Aufnehmen tippen. Du hörst alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
-<div class="tools scroll" role="toolbar" aria-label="Bearbeiten">
-<button class="btn" id="eMove" aria-pressed="false" title="Spuren durch Ziehen verschieben">Verschieben</button>
-<span class="sep"></span>
+<div class="shead" id="shead"><h2>Spuren <span id="lcount"></span></h2>
+<div class="row">
+<button class="btn" id="eMove" aria-pressed="false" title="Spuren durch Ziehen verschieben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/></svg>Verschieben</button>
+<button class="btn" id="eUndo" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Rückgängig</button>
+</div></div>
+<div class="selbar" id="selbar">
+<p class="selhint" id="selhint">Tipp: Auf einer Spur <b>ziehen</b> markiert einen Bereich zum Schneiden. <b>Antippen</b> setzt den Abspielkopf.</p>
+<div class="seltools" id="seltools" hidden>
+<b class="sellbl" id="sellbl">Auswahl</b>
+<div class="tools scroll" role="toolbar" aria-label="Auswahl bearbeiten">
 <button class="btn" id="eCut">Ausschneiden</button>
 <button class="btn" id="eCrop">Zuschneiden</button>
 <button class="btn" id="eSil">Stille</button>
 <button class="btn" id="eFin">Einblenden</button>
 <button class="btn" id="eFout">Ausblenden</button>
 <button class="btn" id="eNorm">Normalisieren</button>
-<span class="sep"></span>
-<button class="btn" id="eUndo" title="Rückgängig (Strg+Z)">Rückgängig</button>
+<button class="btn ghost" id="eDesel">Auswahl aufheben</button>
+</div></div>
 </div>
 <div class="lanes" id="lanes"></div>
 <div class="empty" id="empty">
@@ -429,8 +454,10 @@ function draw() {
   $('time').textContent = fmt(pos) + '\n' + fmt(lanes.length ? total() : 0);
   $('empty').hidden = lanes.length > 0;
   const has = !!(sel && lanes.find(l => l.id === sel.id));
-  for (const id of ['eCut', 'eCrop', 'eSil', 'eFin', 'eFout']) $(id).disabled = !has;
-  $('eNorm').disabled = !has && !lanes.find(l => l.id === cur);
+  $('seltools').hidden = !has; $('selhint').hidden = has || !lanes.length;
+  if (has) $('sellbl').textContent = 'Auswahl ' + fmt(sel.b - sel.a).replace(/^0:0?/, '') + ' s';
+  $('shead').hidden = !lanes.length;
+  $('lcount').textContent = lanes.length ? '(' + lanes.length + ')' : '';
   $('eUndo').disabled = !undo.length;
 }
 
@@ -620,6 +647,7 @@ $('eMove').onclick = () => {
   say(moveMode ? 'Verschieben ist an: Spur auf der Wellenform anfassen und nach links oder rechts ziehen. Antippen setzt weiterhin den Abspielkopf.' : 'Verschieben ist aus: Ziehen markiert wieder einen Bereich.');
 };
 $('eCut').onclick = () => edit('cut');
+$('eDesel').onclick = () => { sel = null; draw(); };
 $('eCrop').onclick = () => edit('crop');
 $('eSil').onclick = () => edit('sil');
 $('eFin').onclick = () => edit('fin');
@@ -1287,7 +1315,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-24';
+const APP_VERSION = '2026-12-24b';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
