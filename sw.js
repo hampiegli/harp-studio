@@ -1,5 +1,5 @@
 // Harp-Studio: Updates werden erst nach Bestätigung in der App aktiv.
-const V = '2026-12-24b', C = 'harp-studio-' + V;
+const V = '2026-12-24c', C = 'harp-studio-' + V;
 const FILES = ['./', 'index.html', 'lame.min.js', 'jszip.min.js', 'soundtouch.js', 'archivo.woff2', 'alfa-slab-one.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
