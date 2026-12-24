@@ -143,6 +143,25 @@ svg{display:block}
 .upd small{display:block;font-size:13px;margin-top:2px}
 .upd .btn{background:#16130a;color:#fff}
 .upd .btn.ghost{background:rgba(0,0,0,.1);color:inherit;border-color:transparent}
+.onb{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.onbh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.onbh b{font-size:15px}.onbh span{color:var(--mut);font-size:13px;flex:1}
+.onbh button{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.onb ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}.onb li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;color:var(--ink)}
+.onb li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.onb li small{color:var(--mut);margin-left:auto;font-size:12px;text-align:right}
+.onb li.done{color:var(--mut);text-decoration:line-through}.onb li.done i{background:var(--gold);border-color:var(--gold);color:var(--bg)}.onb li.done i::after{content:'✓'}
+.onb li.next{font-weight:700}.onb li.next i{border-color:var(--gold)}
+.onb.fin{text-align:center;font-weight:800;font-size:16px;padding:18px}
+.hintme{border-radius:14px;animation:hint 1.6s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 45%,transparent)}}
+.cnt{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.55);cursor:pointer}
+.cnt div{font-size:140px;font-weight:900;color:#fff;line-height:1;text-align:center}.cnt small{display:block;font-size:15px;font-weight:600;margin-top:18px;opacity:.85}
+.cnt.pop div b{display:inline-block;animation:pop .55s ease-out}@keyframes pop{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(1)}}
+body.recording::after{content:'';position:fixed;inset:0;border:5px solid var(--red);pointer-events:none;z-index:90;animation:rp 1.4s ease-in-out infinite}
+@keyframes rp{50%{border-color:color-mix(in srgb,var(--red) 45%,transparent)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:calc(100vw - 24px);animation:tin .2s ease-out}
+.toast button{background:none;border:0;color:var(--sel);font:inherit;font-weight:800;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.toast.ok{background:var(--gold);color:var(--bg)}@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
 .msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink)}
 .msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-top:7px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
@@ -215,6 +234,8 @@ details[open]>summary::before{transform:rotate(45deg)}
 <div class="updwrap"><div class="upd" id="upd" hidden><div><b id="updtxt">Neue Version verfügbar.</b><small id="updwarn">Nicht gespeicherte Spuren gehen beim Aktualisieren verloren. Vorher speichern.</small></div><button type="button" class="btn" id="bupnow">Jetzt aktualisieren</button><button type="button" class="btn ghost" id="bupl">Später</button></div>
 </div>
 <section class="view on" id="v-studio" data-view="studio">
+<div class="onb" id="onb" hidden><div class="onbh"><b>Erste Schritte</b><span id="onbn"></span><button type="button" id="onbx">Ausblenden</button></div>
+<ol><li data-s="load"><i></i>Backing Track wählen<small>Tracks oder «Datei»</small></li><li data-s="rec"><i></i>Spur aufnehmen<small>Kopfhörer auf, roter Knopf</small></li><li data-s="play"><i></i>Anhören<small>Play-Knopf</small></li><li data-s="save"><i></i>Speichern oder als MP3<small>oben rechts</small></li></ol></div>
 <p class="msg" id="msg">Kopfhörer anschliessen, Backing Track wählen und auf Aufnehmen tippen. Du hörst alle hörbaren Spuren und nimmst ab dem Abspielkopf auf.</p>
 <div class="shead" id="shead"><h2>Spuren <span id="lcount"></span></h2>
 <div class="row">
@@ -366,6 +387,7 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 <p>Aktuell: <b id="micname">Standard</b>. Neues Mikrofon einstecken, «Mikrofone suchen» tippen und auswählen. Funktioniert mit jedem USB-, Kabel- oder Bluetooth-Mikrofon.</p>
 <label class="f">Mikrofon<select id="mic"><option value="">Standard (vom Gerät gewählt)</option></select></label>
 <button type="button" class="btn" id="micscan">Mikrofone suchen</button>
+<label class="mchk"><input type="checkbox" id="cntin"> Vorzähler vor der Aufnahme (4 Klicks)</label>
 <label class="mchk"><input type="checkbox" id="aec"> Ohne Kopfhörer aufnehmen (Echo-Unterdrückung, Backing Track über Lautsprecher)</label>
 </div>
 <div class="card">
@@ -381,11 +403,14 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 <div class="card">
 <h2>App</h2>
 <p>Musik-Studio, Version <span id="ver"></span>. Updates werden erst nach deiner Bestätigung aktiv.</p>
+<div class="row"><button type="button" class="btn" id="onbr">Erste Schritte wieder anzeigen</button></div>
 <div class="row"><button type="button" class="btn" id="bupd">Nach Updates suchen</button><button type="button" class="btn pri" id="bupnow2" hidden>Jetzt aktualisieren</button></div>
 <p id="vmsg" class="hint"></p>
 </div>
 </section>
 </main>
+<div class="cnt" id="cnt" hidden><div><b>4</b><small>Tippen zum Abbrechen</small></div></div>
+<div class="toast" id="toast" hidden role="status"><span></span><button type="button">Rückgängig</button></div>
 <dialog id="dlg">
 <form method="dialog" id="dform">
 <h2 id="dtitle">Projekt speichern</h2>
@@ -412,6 +437,59 @@ const inClaude = !!window.claude, pk = new WeakMap();
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
 
 const say = t => { $('msg').textContent = t; };
+let toastT = 0;
+function toast(t, undo, ok) {
+  const el = $('toast'), d = document.querySelector('.dock');
+  el.firstChild.textContent = t; el.lastChild.hidden = !undo; el.classList.toggle('ok', !!ok);
+  el.style.bottom = (d ? innerHeight - d.getBoundingClientRect().top + 10 : 90) + 'px';
+  el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, undo ? 6000 : 2500);
+}
+const sayU = t => { say(t); toast(t.split(/ (?=Mit «|Alles bleibt)/)[0], true); };
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let onb = {}; try { onb = JSON.parse(localStorage.getItem('ms-onb')) || {}; } catch (e) {}
+const ONB = ['load', 'rec', 'play', 'save'];
+function onbDraw() {
+  const box = $('onb'); if (onb.off) { box.hidden = true; document.querySelectorAll('.hintme').forEach(x => x.classList.remove('hintme')); return; }
+  box.hidden = false;
+  const nx = ONB.find(k => !onb[k]);
+  box.querySelectorAll('li').forEach(li => { li.classList.toggle('done', !!onb[li.dataset.s]); li.classList.toggle('next', li.dataset.s === nx); });
+  $('onbn').textContent = ONB.filter(k => onb[k]).length + ' von 4';
+  document.querySelectorAll('.hintme').forEach(x => x.classList.remove('hintme'));
+  const tgt = { load: '.addf', rec: '#brec', play: '#bplay', save: '#texp' }[nx];
+  if (tgt) document.querySelector(tgt).classList.add('hintme');
+}
+function onbSave() { try { localStorage.setItem('ms-onb', JSON.stringify(onb)); } catch (e) {} }
+function onbDone(k) {
+  if (onb.off || onb[k]) return;
+  onb[k] = 1;
+  if (ONB.every(x => onb[x])) {
+    onb.off = 1; onbSave(); document.querySelectorAll('.hintme').forEach(x => x.classList.remove('hintme'));
+    const box = $('onb'); box.classList.add('fin'); box.textContent = '🎉 Geschafft! Du kennst jetzt alle Grundschritte.';
+    setTimeout(() => { box.hidden = true; }, 3500); return;
+  }
+  onbSave(); onbDraw();
+}
+let counting = null;
+function clickTone(c, hi) {
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.frequency.value = hi ? 1600 : 1000; g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.07);
+}
+function countIn() {
+  return new Promise(res => {
+    const c = ac(), ov = $('cnt'), b = ov.querySelector('b'); let n = 4;
+    const end = ok => { clearTimeout(counting && counting.t); counting = null; ov.hidden = true; res(ok); };
+    counting = { end };
+    const beat = () => {
+      if (!counting) return;
+      if (n === 0) return end(true);
+      b.textContent = n; ov.classList.remove('pop'); void ov.offsetWidth; ov.classList.add('pop');
+      clickTone(c, n === 4); buzz(25); n--; counting.t = setTimeout(beat, 650);
+    };
+    ov.hidden = false; beat();
+  });
+}
 const IC = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', rec: '<circle cx="12" cy="12" r="7"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>' };
 const ico = (b, k) => { b.querySelector('svg').innerHTML = IC[k]; };
 function setPlay(on) { ico($('bplay'), on ? 'pause' : 'play'); $('bplay').setAttribute('aria-label', on ? 'Pause' : 'Abspielen'); }
@@ -533,7 +611,7 @@ function tempoBox(l) {
       if (out === base) { delete l.base; } else l.base = base;
       l.tempo = tv.t; l.pitch = tv.p;
       render();
-      say('Tempo ' + tv.t + ' %, Tonart ' + (tv.p > 0 ? '+' : '') + tv.p + ' Halbtöne. Mit «Rückgängig» zurück, mit 100 % und 0 zum Original.');
+      sayU('Tempo ' + tv.t + ' %, Tonart ' + (tv.p > 0 ? '+' : '') + tv.p + ' Halbtöne. Mit «Rückgängig» zurück, mit 100 % und 0 zum Original.');
     } catch (e) { say('Tempo und Tonart konnten nicht berechnet werden.'); btn.disabled = false; }
   };
   return el('div', { className: 'tp' }, [
@@ -574,8 +652,9 @@ const PRESETS = [
   { n: 'Backing Track', v: { vol: 80, rev: 0, amp: 0, ech: 0, bas: 0, tre: 0, flt: false, cmp: false } },
   { n: 'Neutral', v: { vol: 100, rev: 0, amp: 0, ech: 0, echt: 350, bas: 0, tre: 0, flt: false, cmp: false } }
 ];
-function applyPreset(l, p) { snap(); Object.assign(l, p.v); render(); if (play) start(); say('Vorlage «' + p.n + '» auf «' + l.name + '» angewendet. Alles bleibt anpassbar, «Rückgängig» stellt den vorherigen Klang wieder her.'); }
+function applyPreset(l, p) { snap(); Object.assign(l, p.v); render(); if (play) start(); sayU('Vorlage «' + p.n + '» auf «' + l.name + '» angewendet. Alles bleibt anpassbar, «Rückgängig» stellt den vorherigen Klang wieder her.'); }
 function render() {
+  if (lanes.length) onbDone('load');
   lanes.forEach(l => { if (OLDCOL[l.color]) l.color = OLDCOL[l.color]; });
   const box = $('lanes');
   box.replaceChildren();
@@ -587,7 +666,7 @@ function render() {
     const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Solo: nur diese Spur(en) hören', ariaLabel: 'Solo' }); solo.textContent = 'Solo';
     solo.onclick = () => { l.solo = !l.solo; render(); if (play) start(); };
     const del = el('button', { type: 'button', ariaLabel: 'Spur löschen', title: 'Spur löschen', className: 'x' }); del.innerHTML = SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
-    del.onclick = () => { snap(); lanes = lanes.filter(x => x !== l); if (sel && sel.id === l.id) sel = null; render(); if (play) start(); say('Spur gelöscht. Mit «Rückgängig» zurückholen.'); };
+    del.onclick = () => { snap(); lanes = lanes.filter(x => x !== l); if (sel && sel.id === l.id) sel = null; render(); if (play) start(); sayU('Spur gelöscht. Mit «Rückgängig» zurückholen.'); };
     const cv = el('canvas'); l.cv = cv;
     hook(cv, l);
     const pi = el('input', { type: 'number', step: 10, value: Math.round(l.off), ariaLabel: 'Position in Millisekunden' });
@@ -683,7 +762,7 @@ function hook(cv, l) {
     if (!drag || drag.l !== l) return;
     if (drag.edge && !drag.moved) { drag = null; return; }
     if (!drag.moved) { sel = null; pos = drag.t0; if (play) start(); }
-    else if (moveMode) { drag = null; render(); if (play) start(); say('Spur verschoben. Mit «Rückgängig» zurück.'); return; }
+    else if (moveMode) { drag = null; render(); if (play) start(); sayU('Spur verschoben. Mit «Rückgängig» zurück.'); return; }
     else say('Bereich markiert (' + fmt(sel.b - sel.a) + '). Die Linien der Auswahl kannst du antippen und verschieben.');
     drag = null; draw();
   };
@@ -723,7 +802,7 @@ function edit(kind) {
   delete l.src; delete l.base; l.tempo = 100; l.pitch = 0;
   if (kind === 'cut' || kind === 'crop') sel = null;
   render();
-  say({ cut: 'Ausgeschnitten.', crop: 'Zugeschnitten.', sil: 'Bereich stumm gemacht.', fin: 'Eingeblendet.', fout: 'Ausgeblendet.', norm: 'Normalisiert.' }[kind] + ' Mit «Rückgängig» zurück.');
+  sayU({ cut: 'Ausgeschnitten.', crop: 'Zugeschnitten.', sil: 'Bereich stumm gemacht.', fin: 'Eingeblendet.', fout: 'Ausgeblendet.', norm: 'Normalisiert.' }[kind] + ' Mit «Rückgängig» zurück.');
 }
 let moveMode = false;
 $('eMove').onclick = () => {
@@ -853,7 +932,7 @@ function start() {
   };
   tick();
 }
-$('bplay').onclick = () => { if (play) { stop(); draw(); } else start(); };
+$('bplay').onclick = () => { if (play) { stop(); draw(); } else { start(); if (lanes.length) onbDone('play'); } };
 $('bstop').onclick = () => { const was = !!play; stop(); pos = 0; if (was) start(); else draw(); };
 
 async function decode(file) {
@@ -902,6 +981,7 @@ async function recStart() {
     return;
   }
   stop();
+  if ($('cntin').checked && !(await countIn())) { stream.getTracks().forEach(t => t.stop()); say('Aufnahme abgebrochen.'); return; }
   const c = ac(), sr = c.sampleRate;
   const src = c.createMediaStreamSource(stream), sp = c.createScriptProcessor(4096, 1, 1), mute = c.createGain();
   mute.gain.value = 0;
@@ -923,7 +1003,7 @@ async function recStart() {
   const at = stream.getAudioTracks()[0], st = at && at.getSettings ? at.getSettings() : {};
   rec.est = -((c.outputLatency || 0) + (c.baseLatency || 0) + (st.latency || 0)) * 1000 - (+$('lat').value || 0);
   rec.mic = (at && at.label) || micLabel();
-  setRec(true);
+  setRec(true); buzz(60); document.body.classList.add('recording');
   $('brec').classList.add('on');
   $('bplay').disabled = true;
   say('Aufnahme läuft ab ' + fmt(p0) + ' … Der Balken oben sollte bei lauten Stellen nicht rot werden.');
@@ -937,7 +1017,7 @@ function recStop() {
   r.sp.onaudioprocess = null;
   r.src.disconnect(); r.sp.disconnect(); r.mute.disconnect();
   r.stream.getTracks().forEach(t => t.stop());
-  setRec(false);
+  setRec(false); buzz([40, 60, 40]); document.body.classList.remove('recording'); onbDone('rec');
   $('brec').classList.remove('on');
   $('bplay').disabled = false;
   $('lvl').style.width = '0';
@@ -1005,7 +1085,14 @@ $('latlearn').onclick = () => {
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => micScan(true));
 micScan(true);
 
-$('brec').onclick = () => { if (rec) recStop(); else recStart(); };
+$('brec').onclick = () => { if (counting) counting.end(false); else if (rec) recStop(); else recStart(); };
+$('cnt').onclick = () => { if (counting) counting.end(false); };
+$('toast').lastChild.onclick = () => { $('toast').hidden = true; $('eUndo').click(); };
+try { $('cntin').checked = localStorage.getItem('ms-cnt') !== '0'; } catch (e) { $('cntin').checked = true; }
+$('cntin').onchange = () => { try { localStorage.setItem('ms-cnt', $('cntin').checked ? '1' : '0'); } catch (e) {} };
+$('onbx').onclick = () => { onb.off = 1; onbSave(); onbDraw(); };
+$('onbr').onclick = () => { onb = {}; onbSave(); const b = $('onb'); b.classList.remove('fin'); location.reload(); };
+onbDraw();
 
 function lame() {
   return window.lamejs ? Promise.resolve() : new Promise((ok, no) => {
@@ -1043,7 +1130,7 @@ $('bexp').onclick = async () => {
     const base = fileBase().slice(0, 60).trim();
     const blob = new Blob(out, { type: 'audio/mpeg' }), name = base + ' ' + stamp() + '.mp3';
     if (dl) {
-      try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
+      try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save'); }
       catch (err) {
         m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
           : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
@@ -1053,7 +1140,7 @@ $('bexp').onclick = async () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
-      m.textContent = 'Gespeichert: ' + name;
+      m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save');
     }
   } catch (err) {
     m.textContent = 'Fehler beim Erstellen der MP3. Bitte nochmals versuchen.';
@@ -1070,7 +1157,7 @@ function loadLib(url, name) {
 }
 async function saveBlob(blob, name, m) {
   if (dl) {
-    try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; }
+    try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save'); }
     catch (err) {
       m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
         : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
@@ -1080,7 +1167,7 @@ async function saveBlob(blob, name, m) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    m.textContent = 'Gespeichert: ' + name;
+    m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save');
   }
 }
 function wav(buf) {
@@ -1311,6 +1398,7 @@ $('bsave').onclick = () => {
       await libPut({ id, name, folder, updated: Date.now(), tracks: lanes.length, size: blob.size, blob });
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       setCur(id, name, folder);
+      toast('✓ Projekt gespeichert', false, true); onbDone('save');
       m.textContent = 'Gespeichert: «' + name + '»' + (folder ? ' im Ordner «' + folder + '»' : '') + '.';
       renderLib();
     } catch (err) { m.textContent = 'Speichern in der Bibliothek hat nicht geklappt. Nutze «Als ZIP-Datei speichern».'; }
@@ -1426,7 +1514,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-24f';
+const APP_VERSION = '2026-12-24g';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
