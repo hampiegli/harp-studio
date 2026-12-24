@@ -449,8 +449,13 @@ function paint(l) {
   if (sel && sel.id === l.id) {
     g.fillStyle = 'rgba(255,255,255,.22)';
     g.fillRect(sel.a / T * w, 0, (sel.b - sel.a) / T * w, h);
-    g.fillStyle = '#fff';
-    g.fillRect(sel.a / T * w, 0, r, h); g.fillRect(sel.b / T * w, 0, r, h);
+    const ac2 = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#e8b22e';
+    for (const xx of [sel.a / T * w, sel.b / T * w]) {
+      g.fillStyle = ac2; g.fillRect(xx - r, 0, 2 * r, h);
+      g.beginPath(); g.arc(xx, 9 * r, 7 * r, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(xx, h - 9 * r, 7 * r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(xx - r * 0.6, 5 * r, 1.2 * r, 8 * r); g.fillRect(xx - r * 0.6, h - 13 * r, 1.2 * r, 8 * r);
+    }
   }
   g.fillStyle = '#ff6b4a';
   g.fillRect(pos / T * w - r, 0, 2 * r, h);
@@ -461,7 +466,7 @@ function draw() {
   $('empty').hidden = lanes.length > 0;
   const has = !!(sel && lanes.find(l => l.id === sel.id));
   $('seltools').hidden = !has; $('selhint').hidden = has || !lanes.length;
-  if (has) $('sellbl').textContent = 'Auswahl ' + fmt(sel.b - sel.a).replace(/^0:0?/, '') + ' s';
+  if (has) $('sellbl').textContent = 'Auswahl ' + fmt(sel.b - sel.a).replace(/^0:0?/, '').replace('.', ',') + ' s';
   $('shead').hidden = !lanes.length;
   $('lcount').textContent = lanes.length ? '(' + lanes.length + ')' : '';
   $('eUndo').disabled = !undo.length;
@@ -582,9 +587,19 @@ function render() {
 
 function hook(cv, l) {
   const t = e => { const r = cv.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * total(); };
+  const edgeAt = e => {
+    if (!sel || sel.id !== l.id || moveMode) return null;
+    const r = cv.getBoundingClientRect(), T = total(), tol = e.pointerType === 'mouse' ? 8 : 18;
+    const xa = r.left + sel.a / T * r.width, xb = r.left + sel.b / T * r.width;
+    const da = Math.abs(e.clientX - xa), db = Math.abs(e.clientX - xb);
+    if (Math.min(da, db) > tol) return null;
+    return da <= db ? 'a' : 'b';
+  };
+  cv.addEventListener('pointermove', e => { if (!drag && e.pointerType === 'mouse') cv.style.cursor = edgeAt(e) ? 'ew-resize' : ''; });
   cv.addEventListener('pointerdown', e => {
     const r = cv.getBoundingClientRect();
-    drag = { l, t0: t(e), x0: e.clientX, moved: false, off0: l.off, sc: total() / r.width };
+    drag = { l, t0: t(e), x0: e.clientX, moved: false, off0: l.off, sc: total() / r.width, edge: edgeAt(e) };
+    if (drag.edge) e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     if (cur !== l.id) { cur = l.id; document.querySelectorAll('.lane').forEach((d, i) => d.classList.toggle('cur', lanes[i] && lanes[i].id === cur)); }
   });
@@ -597,13 +612,22 @@ function hook(cv, l) {
       draw();
       return;
     }
+    if (drag.edge && (drag.moved || Math.abs(e.clientX - drag.x0) > 1)) {
+      drag.moved = true;
+      const v = t(e), o = drag.edge === 'a' ? sel.b : sel.a;
+      if (drag.edge === 'a' && v > o) drag.edge = 'b'; else if (drag.edge === 'b' && v < o) drag.edge = 'a';
+      sel = { id: l.id, a: Math.min(v, o), b: Math.max(v, o) };
+      $('sellbl').textContent = 'Auswahl ' + fmt(sel.b - sel.a).replace(/^0:0?/, '').replace('.', ',') + ' s';
+      draw(); return;
+    }
     if (drag.moved) { const b = t(e); sel = { id: l.id, a: Math.min(drag.t0, b), b: Math.max(drag.t0, b) }; draw(); }
   });
   const up = e => {
     if (!drag || drag.l !== l) return;
+    if (drag.edge && !drag.moved) { drag = null; return; }
     if (!drag.moved) { sel = null; pos = drag.t0; if (play) start(); }
     else if (moveMode) { drag = null; render(); if (play) start(); say('Spur verschoben. Mit «Rückgängig» zurück.'); return; }
-    else say('Bereich markiert (' + fmt(sel.b - sel.a) + '). Wähle oben eine Bearbeitung.');
+    else say('Bereich markiert (' + fmt(sel.b - sel.a) + '). Die gelben Linien kannst du antippen und verschieben, um die Auswahl anzupassen.');
     drag = null; draw();
   };
   cv.addEventListener('pointerup', up);
@@ -1321,7 +1345,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-24c';
+const APP_VERSION = '2026-12-24d';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
