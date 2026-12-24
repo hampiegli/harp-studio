@@ -211,6 +211,25 @@ details[open]>summary::before{transform:rotate(45deg)}
 .fold{margin-top:8px}
 .fold>summary{font-size:15px;color:var(--ink);font-weight:700;min-height:40px}
 .fold>summary span{color:var(--mut);font-weight:400}
+.rw{border-top:1px solid var(--line)}
+.rw:first-child{border-top:0}
+.rl{display:flex;align-items:center;gap:2px;min-height:58px}
+.rm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 8px;cursor:pointer;border-radius:10px}
+.rm:hover{background:var(--s2)}
+.rm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.ib:hover,.ib.on{background:var(--s2);color:var(--ink)}
+.ib svg{width:20px;height:20px}
+.ib.pv{width:40px;height:40px;background:var(--s3);color:var(--ink)}
+.ib.pv.on{background:var(--gold);color:var(--on)}
+.ib.pv svg{width:16px;height:16px}
+.ib.acc{width:38px;height:38px;background:var(--gold);color:var(--on);margin:0 2px}
+.ib.acc svg{width:18px;height:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px 8px}
+.acts button{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer}
+.acts button.dl{color:var(--red)}
+.acts button.warn{background:var(--red);border-color:var(--red);color:#fff}
 .pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 0;border-top:1px solid var(--line)}
 .pr .pn{flex:1 1 200px}
 .pr .pn b{display:block;font-size:15px}
@@ -241,7 +260,7 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 .kbd kbd{font:600 12px Archivo,sans-serif;color:var(--ink);background:var(--s3);border-radius:6px;padding:3px 8px;justify-self:start}
 </style>
 <section class="view" id="v-tracks" data-view="tracks">
-<div class="vh"><div><h1>Backing Tracks</h1><p>Einmal ablegen, jederzeit mit «Verwenden» ins Projekt holen.</p></div>
+<div class="vh"><div><h1>Backing Tracks</h1><p>Mit ▶ vorhören, mit ＋ ins Projekt holen, mit ⋯ umbenennen oder löschen.</p></div>
 <label class="btn pri" for="ftr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tracks hinzufügen</label>
 <input type="file" id="ftr" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.oga,.opus" hidden></div>
 <div class="card lib">
@@ -743,7 +762,7 @@ $('fadd').addEventListener('change', async e => {
     const bytes = await f.arrayBuffer();
     const b = await ac().decodeAudioData(bytes.slice(0));
     const first = !lanes.length, ext = ((f.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'bin').toLowerCase();
-    addLane(f.name.replace(/\.[^.]+$/, ''), b, Object.assign({ src: { data: bytes, ext, trim: 0 } }, first ? { vol: 80 } : {}));
+    addLane(cleanName(f.name.replace(/\.[^.]+$/, '')), b, Object.assign({ src: { data: bytes, ext, trim: 0 } }, first ? { vol: 80 } : {}));
     say(first ? 'Backing Track geladen. Jetzt «● Aufnehmen» drücken und mitspielen.' : 'Datei als neue Spur geladen. Mit «Position» in den Takt bringen.');
   } catch (err) { say('Dieses Format kann der Browser nicht lesen. Möglich sind MP3, WAV, M4A/AAC, FLAC, OGG und Opus.'); }
   e.target.value = '';
@@ -1105,6 +1124,21 @@ function setCur(id, name, folder) {
   c.append('Aktuell: ', el('b', {}, [curProj.name]), curProj.folder ? ' · Ordner «' + curProj.folder + '»' : '', id ? '' : ' (noch nicht in der Bibliothek)');
 }
 
+const cleanName = n => String(n || '').replace(/\s*\[[A-Za-z0-9_-]{11}\]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim() || 'Ohne Namen';
+const SV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const P = { play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none"/>', add: '<path d="M12 5v14M5 12h14"/>', more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>', open: '<path d="M9 6l6 6-6 6"/>' };
+function ib(k, label, cls, fn) { const b = el('button', { type: 'button', className: 'ib ' + (cls || ''), title: label, ariaLabel: label }); b.innerHTML = SV(P[k]); b.onclick = e => { e.stopPropagation(); fn(); }; return b; }
+function abtn(t, cls, fn) { const x = el('button', { type: 'button', className: cls || '' }); x.textContent = t; x.onclick = fn; return x; }
+let openRow = null;
+function row(id, lead, title, sub, mainLabel, onMain, trail, actions, rerender) {
+  const main = el('button', { type: 'button', className: 'rm', title: mainLabel }, [el('b', {}, [title]), el('small', {}, [sub])]);
+  main.onclick = onMain;
+  const more = ib('more', 'Weitere Aktionen', openRow === id ? 'on' : '', () => { openRow = openRow === id ? null : id; rerender(); });
+  const r = el('div', { className: 'rw' + (openRow === id ? ' open' : '') }, [el('div', { className: 'rl' }, [...lead, main, ...trail, more])]);
+  if (openRow === id) r.append(el('div', { className: 'acts' }, actions));
+  return r;
+}
+
 async function renderLib() {
   const box = $('llist');
   let all;
@@ -1113,7 +1147,7 @@ async function renderLib() {
   const q = $('lsearch').value.trim().toLowerCase();
   const items = all.filter(p => !q || (p.name + ' ' + p.folder).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
   $('dfolders').replaceChildren(...[...new Set(all.map(p => p.folder).filter(Boolean))].sort().map(f => el('option', { value: f })));
-  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Projekte gespeichert. Mit «In Bibliothek speichern» legst du das erste an, mit Namen und Ordner.'])); return; }
+  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Projekte gespeichert. Mit «Speichern» legst du das erste an, mit Namen und Ordner.'])); return; }
   if (!items.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Keine Treffer.'])); return; }
   const groups = new Map();
   for (const p of items) { const f = p.folder || 'Ohne Ordner'; if (!groups.has(f)) groups.set(f, []); groups.get(f).push(p); }
@@ -1121,18 +1155,16 @@ async function renderLib() {
   box.replaceChildren(...keys.map(f => el('details', { className: 'fold', open: true }, [
     el('summary', {}, [f + ' ', el('span', {}, ['(' + groups.get(f).length + ')'])]),
     ...groups.get(f).map(p => {
-      const b = (t, cls, fn) => { const x = el('button', { type: 'button', className: cls || '' }); x.textContent = t; x.onclick = fn; return x; };
-      const del = b(delArm === p.id ? 'Wirklich löschen?' : 'Löschen', delArm === p.id ? 'warn' : '', async () => {
-        if (delArm !== p.id) { delArm = p.id; renderLib(); return; }
-        delArm = null; await libDel(p.id); if (curProj && curProj.id === p.id) setCur(null, curProj.name, curProj.folder); renderLib(); say('Projekt «' + p.name + '» gelöscht.');
-      });
-      return el('div', { className: 'pr' }, [
-        el('div', { className: 'pn' }, [el('b', {}, [p.name]), el('small', {}, [fmtDate(p.updated) + ' · ' + p.tracks + ' Spuren · ' + fmtSize(p.size)])]),
-        b('Öffnen', 'go', async () => { const r = await libGet(p.id); if (!r) return; const meta = await openZip(r.blob, $('emsg')); if (meta) setCur(r.id, r.name, r.folder); }),
-        b('Umbenennen', '', () => ask('Projekt umbenennen oder verschieben', p.name, p.folder, false, async (name, folder) => { const r = await libGet(p.id); if (!r) return; r.name = name; r.folder = folder; await libPut(r); if (curProj && curProj.id === p.id) setCur(p.id, name, folder); renderLib(); })),
-        b('ZIP', '', async () => { const r = await libGet(p.id); if (r) saveBlob(r.blob, 'Musik-Studio Projekt ' + r.name.replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() + '.zip', $('emsg')); }),
-        del
-      ]);
+      const openIt = async () => { const r = await libGet(p.id); if (!r) return; const meta = await openZip(r.blob, $('emsg')); if (meta) setCur(r.id, r.name, r.folder); };
+      const isCur = curProj && curProj.id === p.id;
+      return row('p' + p.id, [], p.name + (isCur ? '  ·  geöffnet' : ''), fmtDate(p.updated) + ' · ' + p.tracks + (p.tracks === 1 ? ' Spur · ' : ' Spuren · ') + fmtSize(p.size), 'Projekt öffnen', openIt, [ib('open', 'Öffnen', 'acc', openIt)], [
+        abtn('Umbenennen / Ordner', '', () => ask('Projekt umbenennen oder verschieben', p.name, p.folder, false, async (name, folder) => { const r = await libGet(p.id); if (!r) return; r.name = name; r.folder = folder; await libPut(r); if (curProj && curProj.id === p.id) setCur(p.id, name, folder); renderLib(); })),
+        abtn('Als ZIP sichern', '', async () => { const r = await libGet(p.id); if (r) saveBlob(r.blob, 'Projekt ' + r.name.replace(/[^\w\-äöüÄÖÜ ]+/g, '').trim() + '.zip', $('emsg')); }),
+        abtn(delArm === p.id ? 'Wirklich löschen?' : 'Löschen', delArm === p.id ? 'warn' : 'dl', async () => {
+          if (delArm !== p.id) { delArm = p.id; renderLib(); return; }
+          delArm = null; openRow = null; await libDel(p.id); if (curProj && curProj.id === p.id) setCur(null, curProj.name, curProj.folder); renderLib(); say('Projekt «' + p.name + '» gelöscht.');
+        })
+      ], renderLib);
     })
   ])));
 }
@@ -1190,10 +1222,22 @@ async function useTrack(r) {
     stop();
     const b = await ac().decodeAudioData(r.data.slice(0));
     const first = !lanes.length;
-    addLane(r.name, b, Object.assign({ src: { data: r.data, ext: r.ext, trim: 0 } }, first ? { vol: 80 } : {}));
-    say('«' + r.name + '» als Spur eingefügt. Jetzt «● Aufnehmen» drücken und mitspielen.');
+    addLane(cleanName(r.name), b, Object.assign({ src: { data: r.data, ext: r.ext, trim: 0 } }, first ? { vol: 80 } : {}));
+    say('«' + cleanName(r.name) + '» als Spur eingefügt. Jetzt «● Aufnehmen» drücken und mitspielen.');
     showTab('studio');
   } catch (e) { say('Dieser Track konnte nicht geladen werden.'); }
+}
+let prevA = null, prevId = null;
+function stopPrev() { if (prevA) { prevA.pause(); URL.revokeObjectURL(prevA.src); } prevA = null; prevId = null; }
+async function preview(t) {
+  if (prevId === t.id) { stopPrev(); renderTracks(); return; }
+  stopPrev(); stop();
+  const r = await trGet(t.id); if (!r) return;
+  const mime = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg' }[r.ext] || '';
+  prevA = new Audio(URL.createObjectURL(new Blob([r.data], { type: mime }))); prevId = t.id;
+  prevA.onended = () => { stopPrev(); renderTracks(); };
+  try { await prevA.play(); } catch (e) { stopPrev(); say('Vorhören klappt mit diesem Format nicht. Mit «＋» kannst du den Track trotzdem verwenden.'); }
+  renderTracks();
 }
 async function renderTracks() {
   const box = $('tlist');
@@ -1201,20 +1245,19 @@ async function renderTracks() {
   try { all = await trAll(); }
   catch (e) { box.replaceChildren(el('p', { className: 'hint' }, ['Die Sammlung ist in dieser Ansicht nicht verfügbar. Öffne das Musik-Studio über hampiegli.github.io/harp-studio.'])); return; }
   const q = $('tsearch').value.trim().toLowerCase();
-  const items = all.filter(t => !q || t.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
-  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Backing Tracks. Mit «＋ Tracks hinzufügen» legst du deine MP3s einmal hier ab, auch mehrere auf einmal.'])); return; }
+  const items = all.filter(t => !q || t.name.toLowerCase().includes(q)).sort((a, b) => cleanName(a.name).localeCompare(cleanName(b.name), 'de'));
+  if (!all.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Noch keine Backing Tracks. Mit «Tracks hinzufügen» legst du deine MP3s einmal hier ab, auch mehrere auf einmal.'])); return; }
   if (!items.length) { box.replaceChildren(el('p', { className: 'hint' }, ['Keine Treffer.'])); return; }
   box.replaceChildren(...items.map(t => {
-    const b = (x, cls, fn) => { const k = el('button', { type: 'button', className: cls || '' }); k.textContent = x; k.onclick = fn; return k; };
-    return el('div', { className: 'pr' }, [
-      el('div', { className: 'pn' }, [el('b', {}, [t.name]), el('small', {}, [fmt(t.dur).replace(/\.\d$/, '') + ' · ' + fmtSize(t.size)])]),
-      b('Verwenden', 'go', async () => { const r = await trGet(t.id); if (r) useTrack(r); }),
-      b('Umbenennen', '', () => ask('Track umbenennen', t.name, '', false, async name => { const r = await trGet(t.id); if (!r) return; r.name = name; await trPut(r); renderTracks(); }, true)),
-      b(tDelArm === t.id ? 'Wirklich löschen?' : 'Löschen', tDelArm === t.id ? 'warn' : '', async () => {
-        if (tDelArm !== t.id) { tDelArm = t.id; renderTracks(); return; }
-        tDelArm = null; await trDel(t.id); renderTracks(); say('Track «' + t.name + '» aus der Sammlung gelöscht. Projekte, die ihn verwenden, bleiben unverändert.');
-      })
-    ]);
+    const use = async () => { stopPrev(); const r = await trGet(t.id); if (r) useTrack(r); };
+    return row('t' + t.id, [ib(prevId === t.id ? 'pause' : 'play', prevId === t.id ? 'Vorhören stoppen' : 'Vorhören', 'pv' + (prevId === t.id ? ' on' : ''), () => preview(t))],
+      cleanName(t.name), fmt(t.dur).replace(/\.\d$/, '') + ' · ' + fmtSize(t.size), 'Ins Projekt einfügen', use, [ib('add', 'Ins Projekt einfügen', 'acc', use)], [
+        abtn('Umbenennen', '', () => ask('Track umbenennen', cleanName(t.name), '', false, async name => { const r = await trGet(t.id); if (!r) return; r.name = name; await trPut(r); renderTracks(); }, true)),
+        abtn(tDelArm === t.id ? 'Wirklich löschen?' : 'Löschen', tDelArm === t.id ? 'warn' : 'dl', async () => {
+          if (tDelArm !== t.id) { tDelArm = t.id; renderTracks(); return; }
+          tDelArm = null; openRow = null; await trDel(t.id); renderTracks(); say('Track «' + cleanName(t.name) + '» aus der Sammlung gelöscht. Projekte, die ihn verwenden, bleiben unverändert.');
+        })
+      ], renderTracks);
   }));
 }
 $('ftr').addEventListener('change', async e => {
@@ -1226,7 +1269,7 @@ $('ftr').addEventListener('change', async e => {
       const data = await f.arrayBuffer();
       const b = await ac().decodeAudioData(data.slice(0));
       const ext = ((f.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || 'bin').toLowerCase();
-      await trPut({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^.]+$/, ''), ext, data, size: data.byteLength, dur: b.duration, added: Date.now() });
+      await trPut({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: cleanName(f.name.replace(/\.[^.]+$/, '')), ext, data, size: data.byteLength, dur: b.duration, added: Date.now() });
       ok++;
     } catch (err) { say('«' + f.name + '» konnte nicht gelesen oder gespeichert werden.'); }
   }
@@ -1244,7 +1287,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-23f';
+const APP_VERSION = '2026-12-24';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
