@@ -48,8 +48,9 @@ svg{display:block}
 .ttl b{display:block;font-size:17px;font-weight:800}
 .ttl small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .btn{min-height:40px;padding:0 12px}
-.top .lbl{display:none}
-@media(min-width:600px){.top .lbl{display:inline}}
+.top .btn{flex-direction:column;gap:1px;min-height:48px;padding:4px 10px;font-size:11px}
+.top .btn svg{width:18px;height:18px}
+@media(min-width:600px){.top .btn{flex-direction:row;gap:8px;font-size:14px;min-height:40px;padding:0 14px}}
 </style>
 <div class="app">
 <header class="top">
@@ -186,6 +187,16 @@ details[open]>summary::before{transform:rotate(45deg)}
 .lc input[type=range]{width:100%;height:34px;accent-color:var(--c)}
 .lc .chk{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--ink)}
 .lc .chk input{width:18px;height:18px;accent-color:var(--c)}
+.set2{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.plbl{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.pres{display:flex;gap:8px;margin:0 0 6px}
+.pres button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--s2);font-weight:600;font-size:13px;cursor:pointer}
+.pres button:hover{border-color:var(--gold)}
+.grp{border-top:1px solid var(--line);margin-top:4px}
+.grp>summary{color:var(--ink);font-size:14px;min-height:42px}
+.grp .lc{border-top:0;margin-top:0;padding:0 0 8px}
+.lh button.x{display:grid;place-items:center;padding:0;width:36px}
+.lh button.x svg{width:17px;height:17px}
 .tip{grid-column:1/-1;font-size:12px;color:var(--mut);margin:0}
 .posr{display:flex;gap:6px;align-items:center;margin-top:4px}
 .posr input{width:100%;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--s2);font-size:16px;padding:0 8px}
@@ -416,7 +427,8 @@ const total = () => Math.max(1, ...lanes.map(l => l.off / 1000 + l.buf.duration)
 const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + '.' + Math.floor(s * 10 % 10); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-function snap() { undo.push(lanes.map(l => ({ ...l }))); if (undo.length > 40) undo.shift(); }
+function snap() { undo.push(lanes.map(l => ({ ...l }))); if (undo.length > 40) undo.shift(); dirty = true; }
+let dirty = false;
 $('eUndo').onclick = () => { if (!undo.length) return; stop(); lanes = undo.pop(); sel = null; render(); say('Rückgängig gemacht.'); };
 
 function peaks(buf) {
@@ -538,17 +550,26 @@ async function stretch(buf, tempo, semis, prog) {
   out.getChannelData(0).set(oL); if (nc > 1) out.getChannelData(1).set(oR);
   return out;
 }
+const PRESETS = [
+  { n: 'Bluesharp Chicago', v: { vol: 110, rev: 15, amp: 50, ech: 20, echt: 130, bas: 0, tre: -3, flt: true, cmp: true } },
+  { n: 'Bluesharp sauber', v: { vol: 110, rev: 25, amp: 0, ech: 0, bas: 0, tre: 1, flt: true, cmp: true } },
+  { n: 'Gesang', v: { vol: 105, rev: 22, amp: 0, ech: 10, echt: 280, bas: -2, tre: 2, flt: true, cmp: true } },
+  { n: 'Gitarre', v: { vol: 100, rev: 15, amp: 0, ech: 0, bas: 1, tre: 0, flt: false, cmp: true } },
+  { n: 'Backing Track', v: { vol: 80, rev: 0, amp: 0, ech: 0, bas: 0, tre: 0, flt: false, cmp: false } },
+  { n: 'Neutral', v: { vol: 100, rev: 0, amp: 0, ech: 0, echt: 350, bas: 0, tre: 0, flt: false, cmp: false } }
+];
+function applyPreset(l, p) { snap(); Object.assign(l, p.v); render(); if (play) start(); say('Vorlage «' + p.n + '» auf «' + l.name + '» angewendet. Alles bleibt anpassbar, «Rückgängig» stellt den vorherigen Klang wieder her.'); }
 function render() {
   const box = $('lanes');
   box.replaceChildren();
   for (const l of lanes) {
     const nm = el('input', { type: 'text', value: l.name, ariaLabel: 'Name der Spur' });
     nm.addEventListener('input', () => { l.name = nm.value; });
-    const mute = el('button', { type: 'button', className: l.mute ? 'm' : '', title: l.mute ? 'Stumm – antippen zum Einschalten' : 'Stummschalten', ariaLabel: 'Stumm' }); mute.textContent = 'M';
+    const mute = el('button', { type: 'button', className: l.mute ? 'm' : '', title: l.mute ? 'Stumm – antippen zum Einschalten' : 'Stummschalten', ariaLabel: 'Stumm' }); mute.textContent = l.mute ? 'Stumm' : 'Stumm';
     mute.onclick = () => { snap(); l.mute = !l.mute; render(); if (play) start(); };
-    const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Solo: nur diese Spur(en) hören', ariaLabel: 'Solo' }); solo.textContent = 'S';
+    const solo = el('button', { type: 'button', className: l.solo ? 's' : '', title: 'Solo: nur diese Spur(en) hören', ariaLabel: 'Solo' }); solo.textContent = 'Solo';
     solo.onclick = () => { l.solo = !l.solo; render(); if (play) start(); };
-    const del = el('button', { type: 'button', ariaLabel: 'Spur löschen' }); del.textContent = '✕';
+    const del = el('button', { type: 'button', ariaLabel: 'Spur löschen', title: 'Spur löschen', className: 'x' }); del.innerHTML = SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
     del.onclick = () => { snap(); lanes = lanes.filter(x => x !== l); if (sel && sel.id === l.id) sel = null; render(); if (play) start(); say('Spur gelöscht. Mit «Rückgängig» zurückholen.'); };
     const cv = el('canvas'); l.cv = cv;
     hook(cv, l);
@@ -556,25 +577,44 @@ function render() {
     const setPos = v => { l.off = v; pi.value = Math.round(v); draw(); if (play) start(); };
     pi.addEventListener('change', () => { snap(); setPos(+pi.value || 0); });
     const nb = (t, d) => { const b = el('button', { type: 'button' }); b.textContent = t; b.onclick = () => { snap(); setPos(l.off + d); }; return b; };
+    const grp = (key, title, kids, openDef) => {
+      l.g = l.g || {};
+      const d = el('details', { className: 'grp', open: l.g[key] !== undefined ? l.g[key] : !!openDef }, [el('summary', {}, [title]), el('div', { className: 'lc' }, kids)]);
+      d.addEventListener('toggle', () => { l.g[key] = d.open; });
+      return d;
+    };
+    const presets = el('div', { className: 'pres scroll' }, PRESETS.map(p => { const b = el('button', { type: 'button' }); b.textContent = p.n; b.onclick = () => applyPreset(l, p); return b; }));
     const det = el('details', { open: !!l.open }, [
-      el('summary', {}, ['Klang, Effekte, Tempo & Position']),
-      el('div', { className: 'lc' }, [
-        slider('Lautstärke', 0, 200, l.vol, v => v + ' %', v => { l.vol = v; const g = live(l, 'g'); if (g) g.gain.value = gainOf(l); }),
-        slider('Panorama', -100, 100, l.pan, v => v === 0 ? 'Mitte' : (v < 0 ? 'L ' : 'R ') + Math.abs(v), v => { l.pan = v; const p = live(l, 'p'); if (p) p.pan.value = v / 100; }),
-        slider('Hall', 0, 100, l.rev, v => v + ' %', v => { l.rev = v; const s = live(l, 's'); if (s) s.gain.value = v / 100; }),
-        slider('Bässe', -12, 12, l.bas, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.bas = v; const q = live(l, 'ls'); if (q) q.gain.value = v; }),
-        slider('Höhen', -12, 12, l.tre, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.tre = v; const q = live(l, 'hs'); if (q) q.gain.value = v; }),
-        slider('Verstärker (Chicago-Blues)', 0, 100, l.amp, v => v ? v + ' %' : 'aus', v => { l.amp = v; const a = live(l, 'amp'); if (a) setAmp(a, v); }),
-        slider('Echo', 0, 100, l.ech, v => v ? v + ' %' : 'aus', v => { l.ech = v; const q = live(l, 'eg'); if (q) q.gain.value = v / 100; }),
-        slider('Echo-Zeit', 80, 800, l.echt, v => v + ' ms', v => { l.echt = v; const q = live(l, 'dl'); if (q) q.delayTime.value = v / 1000; }),
-        tempoBox(l),
-        el('label', {}, ['Position (ms, negativ = früher)', el('div', { className: 'posr' }, [nb('−100', -100), nb('−10', -10), pi, nb('+10', 10), nb('+100', 100)])]),
-        check('Brummen/Blasgeräusche filtern', l.flt, v => { l.flt = v; if (play) start(); }),
-        check('Kompressor', l.cmp, v => { l.cmp = v; if (play) start(); }),
-        ...(l.buf.numberOfChannels > 1 ? [check('Mitte entfernen (Gesang/Solo leiser, Bass bleibt)', l.vc, v => { l.vc = v; if (play) start(); })] : []),
-        slider('Bereich dämpfen bei', 0, 100, l.eqp, v => fmtHz(fz(v)), v => { l.eqp = v; const q = live(l, 'eq'); if (q) q.frequency.value = fz(v); }),
-        slider('Dämpfung', 0, 24, l.eqd, v => v ? '−' + v + ' dB' : 'aus', v => { l.eqd = v; const q = live(l, 'eq'); if (q) q.gain.value = -v; }),
-        el('p', { className: 'tip' }, ['Richtwerte: Stimme 1–3 kHz, Harp 1–2 kHz, Gitarre 0,8–2 kHz. Dämpfung hochziehen, dann den Bereich verschieben, bis das Instrument am leisesten ist.'])
+      el('summary', {}, ['Einstellungen dieser Spur']),
+      el('div', { className: 'set2' }, [
+        el('p', { className: 'plbl' }, ['Klang-Vorlage mit einem Tipp:']),
+        presets,
+        grp('vol', 'Lautstärke & Panorama', [
+          slider('Lautstärke', 0, 200, l.vol, v => v + ' %', v => { l.vol = v; const g = live(l, 'g'); if (g) g.gain.value = gainOf(l); }),
+          slider('Panorama (links/rechts)', -100, 100, l.pan, v => v === 0 ? 'Mitte' : (v < 0 ? 'L ' : 'R ') + Math.abs(v), v => { l.pan = v; const p = live(l, 'p'); if (p) p.pan.value = v / 100; })
+        ], true),
+        grp('fx', 'Effekte: Hall, Verstärker, Echo', [
+          slider('Hall', 0, 100, l.rev, v => v + ' %', v => { l.rev = v; const s = live(l, 's'); if (s) s.gain.value = v / 100; }),
+          slider('Verstärker (Chicago-Blues)', 0, 100, l.amp, v => v ? v + ' %' : 'aus', v => { l.amp = v; const a = live(l, 'amp'); if (a) setAmp(a, v); }),
+          slider('Echo', 0, 100, l.ech, v => v ? v + ' %' : 'aus', v => { l.ech = v; const q = live(l, 'eg'); if (q) q.gain.value = v / 100; }),
+          slider('Echo-Zeit', 80, 800, l.echt, v => v + ' ms', v => { l.echt = v; const q = live(l, 'dl'); if (q) q.delayTime.value = v / 1000; })
+        ]),
+        grp('eq', 'Klangregler: Bässe, Höhen, Filter', [
+          slider('Bässe', -12, 12, l.bas, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.bas = v; const q = live(l, 'ls'); if (q) q.gain.value = v; }),
+          slider('Höhen', -12, 12, l.tre, v => (v > 0 ? '+' : '') + v + ' dB', v => { l.tre = v; const q = live(l, 'hs'); if (q) q.gain.value = v; }),
+          check('Brummen und Blasgeräusche filtern', l.flt, v => { l.flt = v; if (play) start(); }),
+          check('Kompressor (gleichmässigere Lautstärke)', l.cmp, v => { l.cmp = v; if (play) start(); })
+        ]),
+        grp('tp', 'Tempo & Tonart', [tempoBox(l)]),
+        grp('pos', 'Position (in den Takt rücken)', [
+          el('label', {}, ['Verschiebung in Millisekunden, negativ = früher', el('div', { className: 'posr' }, [nb('−100', -100), nb('−10', -10), pi, nb('+10', 10), nb('+100', 100)])])
+        ]),
+        grp('rm', 'Instrument im Song leiser machen', [
+          ...(l.buf.numberOfChannels > 1 ? [check('Mitte entfernen (Gesang/Solo leiser, Bass bleibt)', l.vc, v => { l.vc = v; if (play) start(); })] : []),
+          slider('Bereich dämpfen bei', 0, 100, l.eqp, v => fmtHz(fz(v)), v => { l.eqp = v; const q = live(l, 'eq'); if (q) q.frequency.value = fz(v); }),
+          slider('Dämpfung', 0, 24, l.eqd, v => v ? '−' + v + ' dB' : 'aus', v => { l.eqd = v; const q = live(l, 'eq'); if (q) q.gain.value = -v; }),
+          el('p', { className: 'tip' }, ['Richtwerte: Stimme 1–3 kHz, Harp 1–2 kHz, Gitarre 0,8–2 kHz. Dämpfung hochziehen, dann den Bereich verschieben, bis das Instrument am leisesten ist.'])
+        ])
       ])
     ]);
     det.addEventListener('toggle', () => { l.open = det.open; });
@@ -1076,8 +1116,8 @@ function lag(a, b) {
 const JSZIP = 'jszip.min.js';
 const KEYS = ['name', 'off', 'vol', 'pan', 'rev', 'flt', 'cmp', 'vc', 'eqp', 'eqd', 'bas', 'tre', 'amp', 'ech', 'echt', 'mute', 'solo', 'color', 'open'];
 
-async function makeZip(m) {
-    stop();
+async function makeZip(m, quiet) {
+    if (!quiet) stop();
     m.textContent = 'Lade Zip-Werkzeug …';
     await loadLib(JSZIP, 'JSZip');
     const zip = new JSZip(), meta = { app: 'harp-studio', v: 2, lanes: [] }, small = $('pq').value === 'klein';
@@ -1144,6 +1184,7 @@ async function openZip(f, m) {
     m.textContent = 'Projekt geöffnet: ' + out.length + ' Spuren.';
     say('Projekt geöffnet. Du kannst weiter bearbeiten und neue Spuren dazu aufnehmen.');
     showTab('studio');
+    dirty = false;
     return meta;
   } catch (err) { m.textContent = 'Projekt konnte nicht geöffnet werden. Ist es eine Musik-Studio-Projektdatei (.zip)?'; return null; }
 }
@@ -1259,10 +1300,33 @@ $('bsave').onclick = () => {
     $('bsave').disabled = false;
   });
 };
+let asBusy = false, asLast = 0;
+async function autosave(force) {
+  if (asBusy || rec || play || !lanes.length || (!dirty && !force)) return;
+  asBusy = true;
+  try {
+    const dummy = { textContent: '' };
+    if (!curProj || !curProj.id) {
+      const nm = curProj && curProj.name ? curProj.name : cleanName(lanes[0].name) + ' ' + new Date().toLocaleDateString('de-CH');
+      curProj = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, folder: curProj && curProj.folder ? curProj.folder : 'Entwürfe' };
+    }
+    dirty = false;
+    const blob = await makeZip(dummy, true);
+    await libPut({ id: curProj.id, name: curProj.name, folder: curProj.folder, updated: Date.now(), tracks: lanes.length, size: blob.size, blob });
+    setCur(curProj.id, curProj.name, curProj.folder);
+    asLast = Date.now();
+    $('ptitle').textContent += ' · gespeichert ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+    renderLib();
+  } catch (e) { dirty = true; }
+  asBusy = false;
+}
+setInterval(() => autosave(), 12000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+['input', 'change'].forEach(ev => $('lanes').addEventListener(ev, () => { dirty = true; }));
 $('tsave').onclick = () => $('bsave').click();
 $('texp').onclick = () => { showTab('projekte'); $('bexp').click(); };
-$('bnew').onclick = () => {
-  stop(); showTab('studio'); if (lanes.length) snap();
+$('bnew').onclick = async () => {
+  stop(); await autosave(); showTab('studio'); if (lanes.length) snap();
   lanes = []; sel = null; pos = 0; cur = null; setCur(null);
   render(); say('Neues, leeres Projekt. Das vorherige holst du mit «Rückgängig» zurück, falls du es nicht gespeichert hast.');
 };
@@ -1345,7 +1409,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-24d';
+const APP_VERSION = '2026-12-24e';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
