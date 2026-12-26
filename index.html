@@ -350,7 +350,7 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 </div>
 <div class="card">
 <h2>Sichern und übertragen</h2>
-<p>Die Bibliothek liegt nur in diesem Browser auf diesem Gerät. Eine ZIP-Datei sichert ein Projekt oder bringt es auf ein anderes Gerät oder zu Freunden.</p>
+<p>Die Bibliothek liegt nur in diesem Browser auf diesem Gerät. Für Handy <b>und</b> Notebook: Projekt als ZIP in <b>OneDrive</b> speichern und auf dem anderen Gerät mit «ZIP öffnen» aus OneDrive laden. Am Handy im Teilen-Menü «OneDrive» wählen, am Notebook den OneDrive-Ordner.</p>
 <div class="row">
 <select id="pq" aria-label="Speicherformat"><option value="klein" selected>Kompakt (ca. 80 % kleiner)</option><option value="voll">Verlustfrei (gross)</option></select>
 <button id="bproj" class="btn">Als ZIP speichern</button>
@@ -1129,19 +1129,7 @@ $('bexp').onclick = async () => {
     const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
     const base = fileBase().slice(0, 60).trim();
     const blob = new Blob(out, { type: 'audio/mpeg' }), name = base + ' ' + stamp() + '.mp3';
-    if (dl) {
-      try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save'); }
-      catch (err) {
-        m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
-          : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
-          : 'Speichern hat nicht geklappt. Bitte nochmals versuchen.';
-      }
-    } else {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save');
-    }
+    await saveBlob(blob, name, m);
   } catch (err) {
     m.textContent = 'Fehler beim Erstellen der MP3. Bitte nochmals versuchen.';
   }
@@ -1155,20 +1143,39 @@ function loadLib(url, name) {
     document.head.appendChild(s);
   });
 }
+const FFX = /firefox/i.test(navigator.userAgent), MOBILE = matchMedia('(pointer:coarse)').matches;
+function saved(m, t) { m.textContent = t; toast('✓ Gespeichert', false, true); onbDone('save'); }
 async function saveBlob(blob, name, m) {
   if (dl) {
-    try { await dl.save({ filename: name, data: blob }); m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save'); }
+    try { await dl.save({ filename: name, data: blob }); saved(m, 'Gespeichert: ' + name); }
     catch (err) {
       m.textContent = err && err.code === 'declined' ? 'Speichern abgebrochen.'
         : err && err.code === 'host_unavailable' ? 'Die App kann hier keine Dateien speichern. Öffne die Seite im Browser oder am Laptop.'
         : 'Speichern hat nicht geklappt. Bitte nochmals versuchen.';
     }
-  } else {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    m.textContent = 'Gespeichert: ' + name; toast('✓ Gespeichert', false, true); onbDone('save');
+    return;
   }
+  const zip = /\.zip$/i.test(name), type = zip ? 'application/zip' : 'audio/mpeg';
+  // Handy: Teilen-Menü (OneDrive, Google Drive, Dateien …)
+  if (MOBILE && navigator.canShare) {
+    const file = new File([blob], name, { type });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); saved(m, 'Weitergegeben: ' + name + '. In OneDrive findest du es im gewählten Ordner.'); return; }
+      catch (err) { if (err && err.name === 'AbortError') { m.textContent = 'Abgebrochen. Tipp: Im Teilen-Menü «OneDrive» wählen.'; return; } }
+    }
+  }
+  // Windows Chrome/Edge: Speicherort wählen (z. B. OneDrive-Ordner)
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await showSaveFilePicker({ suggestedName: name, startIn: 'documents', types: [{ description: zip ? 'Musik-Studio-Projekt' : 'MP3-Datei', accept: { [type]: [zip ? '.zip' : '.mp3'] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      saved(m, 'Gespeichert: ' + h.name); return;
+    } catch (err) { if (err && err.name === 'AbortError') { m.textContent = 'Speichern abgebrochen.'; return; } }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  saved(m, 'Gespeichert im Download-Ordner: ' + name + (FFX ? '. Damit Firefox nach dem Speicherort fragt (z. B. OneDrive): Firefox-Einstellungen → Downloads → «Immer fragen, wo Dateien gespeichert werden».' : ''));
 }
 function wav(buf) {
   const nc = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate, ab = new ArrayBuffer(44 + len * nc * 2), v = new DataView(ab);
@@ -1514,7 +1521,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-24g';
+const APP_VERSION = '2026-12-26a';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
