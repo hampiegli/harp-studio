@@ -162,6 +162,7 @@ body.recording::after{content:'';position:fixed;inset:0;border:5px solid var(--r
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);width:max-content;max-width:calc(100vw - 24px);animation:tin .2s ease-out}
 .toast button{background:none;border:0;color:var(--sel);font:inherit;font-weight:800;padding:6px 8px;cursor:pointer;white-space:nowrap}
 .toast.ok{background:var(--gold);color:var(--bg)}@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.hint2{color:var(--mut);font-size:13px;margin:-4px 0 14px}
 .msg{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink)}
 .msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-top:7px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
@@ -337,7 +338,8 @@ dialog input{display:block;width:100%;min-height:44px;margin-top:6px;border-radi
 
 <section class="view" id="v-projekte" data-view="projekte">
 <div class="vh"><div><h1>Projekte</h1><p id="curp">Aktuell: neues, noch nicht gespeichertes Projekt</p></div>
-<div class="row"><button id="bnew" class="btn">Neues Projekt</button><button id="bsave" class="btn pri">Speichern</button></div></div>
+<div class="row"><button id="bnew" class="btn">Neues Projekt</button><label class="btn" for="fproj">Aus Datei öffnen</label><button id="bfile" class="btn">In Datei speichern</button><button id="bsave" class="btn pri">Speichern</button></div></div>
+<p class="hint2">«Speichern» legt das Projekt in der App-Bibliothek ab. «In Datei speichern» lässt dich den Ort wählen, z. B. <b>OneDrive</b>. Mit «Aus Datei öffnen» holst du es auf dem anderen Gerät wieder.</p>
 <p id="emsg"></p>
 <div class="card lib">
 <input type="search" id="lsearch" class="srch" placeholder="Projekte durchsuchen" aria-label="Projekte durchsuchen">
@@ -438,12 +440,13 @@ if (window.claude && window.claude.use) window.claude.use('downloads').then(d =>
 
 const say = t => { $('msg').textContent = t; };
 let toastT = 0;
-function toast(t, undo, ok) {
+let toastAct = null;
+function toast(t, undo, ok, act) {
   const el = $('toast'), d = document.querySelector('.dock');
-  el.firstChild.textContent = t; el.lastChild.hidden = !undo; el.classList.toggle('ok', !!ok);
+  el.firstChild.textContent = t; el.lastChild.textContent = act ? act.label : 'Rückgängig'; toastAct = act ? act.fn : () => $('eUndo').click(); el.lastChild.hidden = !(undo || act); el.classList.toggle('ok', !!ok);
   el.style.bottom = (d ? innerHeight - d.getBoundingClientRect().top + 10 : 90) + 'px';
   el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, undo ? 6000 : 2500);
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, act ? 20000 : undo ? 6000 : 2500);
 }
 const sayU = t => { say(t); toast(t.split(/ (?=Mit «|Alles bleibt)/)[0], true); };
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -1087,7 +1090,7 @@ micScan(true);
 
 $('brec').onclick = () => { if (counting) counting.end(false); else if (rec) recStop(); else recStart(); };
 $('cnt').onclick = () => { if (counting) counting.end(false); };
-$('toast').lastChild.onclick = () => { $('toast').hidden = true; $('eUndo').click(); };
+$('toast').lastChild.onclick = () => { $('toast').hidden = true; if (toastAct) toastAct(); };
 try { $('cntin').checked = localStorage.getItem('ms-cnt') !== '0'; } catch (e) { $('cntin').checked = true; }
 $('cntin').onchange = () => { try { localStorage.setItem('ms-cnt', $('cntin').checked ? '1' : '0'); } catch (e) {} };
 $('onbx').onclick = () => { onb.off = 1; onbSave(); onbDraw(); };
@@ -1110,6 +1113,8 @@ $('bexp').onclick = async () => {
   const m = $('emsg');
   if (!lanes.some(audible)) { m.textContent = 'Keine hörbare Spur zum Speichern.'; return; }
   if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
+  const xname = fileBase().slice(0, 60).trim() + ' ' + stamp() + '.mp3', xh = await pickTarget(xname);
+  if (xh === 'abort') { m.textContent = 'Speichern abgebrochen.'; return; }
   $('bexp').disabled = true;
   try {
     stop();
@@ -1129,7 +1134,7 @@ $('bexp').onclick = async () => {
     const f = enc.flush(); if (f.length) out.push(new Uint8Array(f));
     const base = fileBase().slice(0, 60).trim();
     const blob = new Blob(out, { type: 'audio/mpeg' }), name = base + ' ' + stamp() + '.mp3';
-    await saveBlob(blob, name, m);
+    await saveBlob(blob, xname, m, xh);
   } catch (err) {
     m.textContent = 'Fehler beim Erstellen der MP3. Bitte nochmals versuchen.';
   }
@@ -1145,7 +1150,17 @@ function loadLib(url, name) {
 }
 const FFX = /firefox/i.test(navigator.userAgent), MOBILE = matchMedia('(pointer:coarse)').matches;
 function saved(m, t) { m.textContent = t; toast('✓ Gespeichert', false, true); onbDone('save'); }
-async function saveBlob(blob, name, m) {
+async function pickTarget(name) {
+  if (dl || MOBILE || !window.showSaveFilePicker) return null;
+  const zip = /\.zip$/i.test(name);
+  try { return await showSaveFilePicker({ suggestedName: name, startIn: 'documents', types: [{ description: zip ? 'Musik-Studio-Projekt' : 'MP3-Datei', accept: { [zip ? 'application/zip' : 'audio/mpeg']: [zip ? '.zip' : '.mp3'] } }] }); }
+  catch (err) { return err && err.name === 'AbortError' ? 'abort' : null; }
+}
+async function saveBlob(blob, name, m, h) {
+  if (h && h !== 'abort') {
+    try { const w = await h.createWritable(); await w.write(blob); await w.close(); saved(m, 'Gespeichert: ' + h.name); return; }
+    catch (err) {}
+  }
   if (dl) {
     try { await dl.save({ filename: name, data: blob }); saved(m, 'Gespeichert: ' + name); }
     catch (err) {
@@ -1161,7 +1176,14 @@ async function saveBlob(blob, name, m) {
     const file = new File([blob], name, { type });
     if (navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: name }); saved(m, 'Weitergegeben: ' + name + '. In OneDrive findest du es im gewählten Ordner.'); return; }
-      catch (err) { if (err && err.name === 'AbortError') { m.textContent = 'Abgebrochen. Tipp: Im Teilen-Menü «OneDrive» wählen.'; return; } }
+      catch (err) {
+        if (err && err.name === 'AbortError') { m.textContent = 'Abgebrochen. Tipp: Im Teilen-Menü «OneDrive» wählen.'; return; }
+        if (err && err.name === 'NotAllowedError') {
+          m.textContent = 'Datei ist bereit. Tippe auf «Teilen» und wähle OneDrive.';
+          toast('Datei bereit', false, false, { label: 'Teilen', fn: () => navigator.share({ files: [file], title: name }).then(() => saved(m, 'Weitergegeben: ' + name)).catch(() => {}) });
+          return;
+        }
+      }
     }
   }
   // Windows Chrome/Edge: Speicherort wählen (z. B. OneDrive-Ordner)
@@ -1252,16 +1274,19 @@ const fileBase = () => ((curProj && curProj.name) || (lanes[0] && lanes[0].name)
 
 $('bproj').onclick = async () => {
   const m = $('emsg');
-  if (!lanes.length) { m.textContent = 'Noch keine Spuren zum Speichern.'; return; }
+  if (!lanes.length) { m.textContent = 'Noch keine Spuren zum Speichern. Lade im Studio zuerst einen Backing Track oder nimm etwas auf. Ein Projekt aus OneDrive holst du mit «Aus Datei öffnen».'; return; }
   if (inClaude && !dl) { m.textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Browser oder am Laptop.'; return; }
+  const zname = 'Projekt ' + fileBase().slice(0, 60).trim() + ' ' + stamp() + '.zip', zh = await pickTarget(zname);
+  if (zh === 'abort') { m.textContent = 'Speichern abgebrochen.'; return; }
   $('bproj').disabled = true;
   try {
     const blob = await makeZip(m);
-    await saveBlob(blob, 'Projekt ' + fileBase().slice(0, 60).trim() + ' ' + stamp() + '.zip', m);
+    await saveBlob(blob, zname, m, zh);
   } catch (err) { m.textContent = 'Projekt konnte nicht gespeichert werden. Bitte nochmals versuchen.'; }
   $('bproj').disabled = false;
 };
 
+$('bfile').onclick = () => $('bproj').click();
 $('fproj').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   e.target.value = '';
@@ -1521,7 +1546,7 @@ addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('eUndo').click(); }
 });
 
-const APP_VERSION = '2026-12-26a';
+const APP_VERSION = '2026-12-26b';
 $('ver').textContent = APP_VERSION;
 async function upBanner(w) {
   let notes = '';
